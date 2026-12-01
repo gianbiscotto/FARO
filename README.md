@@ -29,26 +29,6 @@ L'accesso ai dati segue rigorosamente il **Repository Pattern** con query SQL es
 2. **Test**: Database PostgreSQL dedicato e isolato (`faro_test`). Configurazione tramite `.env.test`.
 3. **Production**: Neon PostgreSQL serverless con SSL attivo (`sslmode=require`). Configurazione tramite variabili d'ambiente fornite dal cloud provider.
 
-## Guida all'Installazione Locale
-
-### Prerequisiti
-- Node.js (v20 o superiore) e npm
-- PostgreSQL 16+ installato localmente oppure Docker Desktop
-
-### 1. Avvio Database Locale con Docker Compose (Opzione Consigliata)
-```bash
-# Avvio di PostgreSQL con volumi persistenti per sviluppo e test
-docker compose up -d
-```
-Oppure creare i database localmente tramite CLI PostgreSQL:
-```sql
-CREATE DATABASE faro_dev;
-CREATE DATABASE faro_test;
-CREATE USER faro_user WITH ENCRYPTED PASSWORD 'faro_password';
-GRANT ALL PRIVILEGES ON DATABASE faro_dev TO faro_user;
-GRANT ALL PRIVILEGES ON DATABASE faro_test TO faro_user;
-```
-
 ### 2. Configurazione Variabili d'Ambiente
 Copiare il file `.env.example` in `.env` per l'ambiente di sviluppo:
 ```bash
@@ -59,29 +39,10 @@ Per i test automatici, configurare `.env.test`:
 cp .env.test.example .env.test
 ```
 
-### 3. Migrazioni dello Schema Database
-Eseguire le migrazioni DDL versionate sul database di sviluppo:
-```bash
-npm run db:migrate
-```
-Per verificare lo stato delle migrazioni applicate:
-```bash
-npm run db:migrate:status
-```
-
 ### 4. Seed Iniziale Dati di Sviluppo
 Inserire i dati di base (incluso l'account operatore comunale per i test manuali):
 ```bash
 npm run db:seed
-```
-
-### 5. Avvio Applicativo
-```bash
-# Modalità sviluppo con hot reload
-npm run dev
-
-# Modalità produzione
-npm start
 ```
 
 ## Guida all'Esecuzione dei Test (TDD)
