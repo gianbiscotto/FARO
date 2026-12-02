@@ -5,51 +5,52 @@ Indice delle Epiche e delle User Story estratte dal D1 (V1.2), allineato alla st
 > **Nota sulla compilazione:** `SP` (Difficoltà) proviene dal D1 ed è espresso su **scala 1–10** (i valori originali in base 5 sono stati raddoppiati). `Dipende da`, `Sprint`, `Issue` e `Stato` vanno compilati dal Product Owner e dal team durante il Refinement e lo Sprint Planning (collegando le GitHub Issue `#N`).
 
 ## Epiche
-Ogni epica raggruppa le User Story per area funzionale e corrisponde a una cartella `specs/<epica>/` con il relativo `intent.md` (creato nello sprint in cui entra la sua prima US dell'epica).
+Ogni epica raggruppa le User Story per area funzionale e corrisponde a una cartella `specs/<epica>/` con il relativo `intent.md` (creato nello sprint in cui entra la prima US dell'epica).
 
-| Epica (`slug`) | Descrizione (dal D1 / D2) | User Story | RF |
-|----------------|---------------------------|------------|----|
-| `accesso-account` | Registrazione, autenticazione con ruoli (email/password e Google), gestione profilo e consensi privacy (GDPR). | US-01, US-02, US-03, US-04 | RF2, RF3 |
-| `pianificazione-navigazione` | Calcolo percorsi, confronto sulla sicurezza, guida in tempo reale, ricalcolo e avvisi lungo il tragitto. | US-05, US-06, US-07, US-08, US-09 | RF1, RF6, RF7, RF11 |
-| `segnalazioni-moderazione` | Consultazione, pubblicazione, valutazione utilità, contestazione e moderazione/rimozione segnalazioni. | US-10, US-11, US-12, US-13, US-14, US-15 | RF4, RF10, RF11, RF12 |
-| `tandem` | Creazione, ricerca, consultazione, adesione e abbandono dei gruppi Tandem per il rientro. | US-16, US-17, US-18, US-19, US-20 | RF5 |
-| `analisi-comune` | Dashboard e mappe aggregate/anonime per l'operatore comunale con filtri per tipologia e periodo. | US-21, US-22 | RF9 |
-| `nogozone` | Creazione, visualizzazione ed eliminazione delle aree personali da evitare nel calcolo dei percorsi. | US-23 | RF8 |
+| Epica (`slug`) | Intent (dal D2) | User Story | RF | `intent.md` creato in |
+|----------------|-----------------|------------|----|-----------------------|
+| `autenticazione` | Accedere con credenziali o Google, registrarsi con conferma via email, cambiare la password temporanea. Completa quando login e registrazione funzionano per entrambi i ruoli. | US-01, US-02 | RF2, RF3 | Sprint 1 |
+| `gestione-account` | Gestire e modificare i dati riguardanti il proprio account e i permessi consentiti. | US-03, US-04 | RF3 | Sprint 1 |
+| `navigazione` | Pianificare percorsi, confrontarli e valutarne la sicurezza. Avviare la navigazione e in caso ricalcolare durante la camminata. | US-05, US-06, US-07, US-08 | RF1, RF6, RF7 | Sprint 4 |
+| `notifiche` | Gli utenti possono pubblicare segnalazioni e vengono avvisati di quelle pubblicate da altri utenti. In base ad esse possono decidere se cambiare il proprio percorso. | US-09, US-10, US-11, US-12, US-13, US-14, US-15 | RF4, RF6, RF10, RF11, RF12 | Sprint 2 |
+| `tandem` | Gli utenti possono creare o aderire ad un tandem, ovvero un gruppo dove diverse persone fanno un percorso insieme. | US-16, US-17, US-18, US-19, US-20 | RF5 | Sprint 5 |
+| `gestione-comunale` | I direttori comunali potranno consultare mappe e dashboard di dati aggregati e anonimi sulle segnalazioni e sulle criticità ricorrenti nelle diverse zone della città. Potranno filtrare i dati aggregati della dashboard per tipologia di criticità e arco temporale in modo da isolare fenomeni specifici e pianificare interventi mirati. | US-21, US-22 | RF9 | Sprint 6 |
+| `nogozone` | Gli utenti potranno visualizzare e salvare sulla mappa delle "NoGoZone" personali in modo che il navigatore eviti sempre di farli attraversare tali aree durante il calcolo degli itinerari. | US-23 | RF8 | – |
 
 ## Indice del Product Backlog
 
 | ID | User Story | Epica | RF | UC | SP | Dipende da | Sprint | Issue | Stato |
 |----|------------|-------|----|----|----|------------|--------|-------|-------|
-| US-01 | Registrazione utente tramite email/password o Google | `accesso-account` | RF3 | UC1 | 2 | – | – | – | Da raffinare |
-| US-02 | Autenticazione e login con ruoli | `accesso-account` | RF2 | UC2 | 2 | US-01 | – | – | Da raffinare |
-| US-03 | Gestione del profilo | `accesso-account` | RF3 | UC3 | 4 | US-02 | – | – | Da raffinare |
-| US-04 | Gestione della privacy e autorizzazione dati | `accesso-account` | RF3 | UC4 | 8 | US-02 | – | – | Da raffinare |
-| US-05 | Pianificazione del tragitto | `pianificazione-navigazione` | RF1 | UC5 | 10 | – | – | – | Da raffinare |
-| US-06 | Valutazione della sicurezza e confronto percorsi | `pianificazione-navigazione` | RF1, RF7 | UC6 | 10 | US-05 | – | – | Da raffinare |
-| US-07 | Avvio e guida della navigazione | `pianificazione-navigazione` | RF1, RF6 | UC7 | 6 | US-05 | – | – | Da raffinare |
-| US-08 | Ricalcolo del percorso durante la camminata | `pianificazione-navigazione` | RF6 | UC8 | 10 | US-07 | – | – | Da raffinare |
-| US-09 | Avvisi e notifiche di segnalazioni in tempo reale | `pianificazione-navigazione` | RF6, RF11 | UC9 | 4 | US-07, US-11 | – | – | Da raffinare |
-| US-10 | Mappa e consultazione segnalazioni | `segnalazioni-moderazione` | RF11 | UC10 | 2 | – | – | – | Da raffinare |
-| US-11 | Inserimento segnalazione | `segnalazioni-moderazione` | RF12 | UC11 | 2 | US-02 | – | – | Da raffinare |
-| US-12 | Valutazione utilità segnalazioni (feed / anti-spam) | `segnalazioni-moderazione` | RF4 | UC12 | 2 | US-02, US-11 | – | – | Da raffinare |
-| US-13 | Contestazione di un contenuto inappropriato | `segnalazioni-moderazione` | RF10 | UC13 | 2 | US-02, US-11 | – | – | Da raffinare |
-| US-14 | Moderazione segnalazioni (operatore) | `segnalazioni-moderazione` | RF10 | UC14 | 2 | US-02, US-11, US-13 | – | – | Da raffinare |
-| US-15 | Rimozione segnalazioni improprie o non valide (operatore) | `segnalazioni-moderazione` | RF10 | UC15 | 2 | US-02, US-11, US-14 | – | – | Da raffinare |
-| US-16 | Creazione di un gruppo Tandem | `tandem` | RF5 | UC16 | 6 | US-02 | – | – | Da raffinare |
-| US-17 | Ricerca dei gruppi Tandem compatibili | `tandem` | RF5 | UC17 | 6 | US-16 | – | – | Da raffinare |
-| US-18 | Adesione a un gruppo Tandem | `tandem` | RF5 | UC18 | 6 | US-16, US-17, US-20 | – | – | Da raffinare |
-| US-19 | Abbandono di un gruppo Tandem | `tandem` | RF5 | UC19 | 6 | US-18 | – | – | Da raffinare |
-| US-20 | Consultazione dei dettagli di un Tandem | `tandem` | RF5 | UC20 | 6 | US-16 | – | – | Da raffinare |
-| US-21 | Consultazione analisi territoriali aggregate (operatore) | `analisi-comune` | RF9 | UC21 | 6 | US-02, US-11 | – | – | Da raffinare |
-| US-22 | Filtraggio delle analisi per tipologia e periodo (operatore) | `analisi-comune` | RF9 | UC22 | 6 | US-02, US-11, US-21 | – | – | Da raffinare |
-| US-23 | Creazione e gestione NoGoZone personali | `nogozone` | RF8 | UC23 | 6 | US-02 | – | – | Da raffinare |[cite: 1, 2, 3]
+| US-01 | Registrazione utente tramite email/password o Google | `autenticazione` | RF3 | UC1 | 2 | – | Sprint 1 | – | Da Fare |
+| US-02 | Autenticazione e login con ruoli | `autenticazione` | RF2 | UC2 | 2 | US-01 | Sprint 1 | – | Da Fare |
+| US-03 | Gestione del profilo | `gestione-account` | RF3 | UC3 | 4 | US-02 | Sprint 1 | – | Da Fare |
+| US-04 | Gestione della privacy e autorizzazione dati | `gestione-account` | RF3 | UC4 | 8 | US-02 | Sprint 1 | – | Da Fare |
+| US-05 | Pianificazione del tragitto | `navigazione` | RF1 | UC5 | 10 | – | Sprint 4 | – | Da Fare |
+| US-06 | Valutazione della sicurezza e confronto percorsi | `navigazione` | RF1, RF7 | UC6 | 10 | US-05 | Sprint 4 | – | Da Fare |
+| US-07 | Avvio e guida della navigazione | `navigazione` | RF1, RF6 | UC7 | 6 | US-05 | Sprint 4 | – | Da Fare |
+| US-08 | Ricalcolo del percorso durante la camminata | `navigazione` | RF6 | UC8 | 10 | US-07 | Sprint 4 | – | Da Fare |
+| US-09 | Avvisi e notifiche di segnalazioni in tempo reale | `notifiche` | RF6, RF11 | UC9 | 4 | US-07, US-11 | Sprint 2 | – | Da Fare |
+| US-10 | Mappa e consultazione segnalazioni | `notifiche` | RF11 | UC10 | 2 | – | Sprint 2 | – | Da Fare |
+| US-11 | Inserimento segnalazione | `notifiche` | RF12 | UC11 | 2 | US-02 | Sprint 2 | – | Da Fare |
+| US-12 | Valutazione utilità segnalazioni (feed / anti-spam) | `notifiche` | RF4 | UC12 | 2 | US-02, US-11 | Sprint 2 | – | Da Fare |
+| US-13 | Contestazione di un contenuto inappropriato | `notifiche` | RF10 | UC13 | 2 | US-02, US-11 | Sprint 2 | – | Da Fare |
+| US-14 | Moderazione segnalazioni (operatore) | `notifiche` | RF10 | UC14 | 2 | US-02, US-11, US-13 | Sprint 2 | – | Da Fare |
+| US-15 | Rimozione segnalazioni improprie o non valide (operatore) | `notifiche` | RF10 | UC15 | 2 | US-02, US-11, US-14 | Sprint 2 | – | Da Fare |
+| US-16 | Creazione di un gruppo Tandem | `tandem` | RF5 | UC16 | 6 | US-02 | Sprint 5 | – | Da Fare |
+| US-17 | Ricerca dei gruppi Tandem compatibili | `tandem` | RF5 | UC17 | 6 | US-16 | Sprint 5 | – | Da Fare |
+| US-18 | Adesione a un gruppo Tandem | `tandem` | RF5 | UC18 | 6 | US-16, US-17, US-20 | Sprint 5 | – | Da Fare |
+| US-19 | Abbandono di un gruppo Tandem | `tandem` | RF5 | UC19 | 6 | US-18 | Sprint 5 | – | Da Fare |
+| US-20 | Consultazione dei dettagli di un Tandem | `tandem` | RF5 | UC20 | 6 | US-16 | Sprint 5 | – | Da Fare |
+| US-21 | Consultazione analisi territoriali aggregate (operatore) | `gestione-comunale` | RF9 | UC21 | 6 | US-02, US-11 | Sprint 6 | – | Da Fare |
+| US-22 | Filtraggio delle analisi per tipologia e periodo (operatore) | `gestione-comunale` | RF9 | UC22 | 6 | US-02, US-11, US-21 | Sprint 6 | – | Da Fare |
+| US-23 | Creazione e gestione NoGoZone personali | `nogozone` | RF8 | UC23 | 6 | US-02 | – | – | Da Fare |
 
 ---
 
 ## Schede delle User Story (dal D1)
 Ogni User Story contiene gli Acceptance Criteria (`AC-USxx-yy`) da tradurre in scenari HTTP/UI nei file `specs/<epica>/<us-id>-<slug>/spec.md` prima dell'implementazione.
 
-### Epica: `accesso-account`
+### Epica: `autenticazione`
 
 - **US-01 — Registrazione utente tramite email/password o Google** (`RF3`, `UC1`)
   - *Storia:* Come nuovo utente (cittadino), voglio creare un account tramite email/password o tramite il mio account Google in modo da poter accedere alle funzionalità riservate della piattaforma (es. Tandem, NoGoZone, segnalazioni).
@@ -59,15 +60,17 @@ Ogni User Story contiene gli Acceptance Criteria (`AC-USxx-yy`) da tradurre in s
   - *Storia:* Come utente registrato (cittadino o operatore comunale), voglio autenticarmi con email/password o tramite Google in modo da poter accedere alle funzionalità specifiche associate al mio ruolo.
   - *AC:* `AC-US02-01` … `AC-US02-08` (login email/password, blocco account non verificati, messaggio errore generico, login Google, separazione ruoli cittadino/operatore, logout, rate limiting).
 
+### Epica: `gestione-account`
+
 - **US-03 — Gestione del profilo** (`RF3`, `UC3`)
   - *Storia:* Come utente registrato, voglio consultare e modificare i dati del mio profilo in modo che i miei dati personali rimangano aggiornati.
   - *AC:* `AC-US03-01` … `AC-US03-06` (lettura dati profilo, modifica campi consentiti, controllo unicità email, validazione input e gestione errori salvataggio).
 
 - **US-04 — Gestione della privacy e autorizzazione dati** (`RF3`, `UC4`)
   - *Storia:* Come utente (cittadino), voglio concedere o revocare le autorizzazioni relative all'uso della mia posizione GPS e dei miei dati in modo da controllare la mia privacy in conformità al GDPR.
-  - *AC:* `AC-US04-01` … `AC-US04-06` (lettura consensi, concessione/revoca consenso posizione e dati anonimi, limitazione funzionalità GPS se revocato o negato dal dispositivo).[cite: 1, 2, 3]
+  - *AC:* `AC-US04-01` … `AC-US04-06` (lettura consensi, concessione/revoca consenso posizione e dati anonimi, limitazione funzionalità GPS se revocato o negato dal dispositivo).
 
-### Epica: `pianificazione-navigazione`
+### Epica: `navigazione`
 
 - **US-05 — Pianificazione del tragitto** (`RF1`, `UC5`)
   - *Storia:* Come utente, voglio inserire o rilevare una destinazione e un punto di partenza (GPS o manuale) in modo che il sistema possa calcolare e restituirmi i percorsi disponibili.
@@ -85,11 +88,11 @@ Ogni User Story contiene gli Acceptance Criteria (`AC-USxx-yy`) da tradurre in s
   - *Storia:* Come utente in navigazione, voglio ricevere una proposta di ricalcolo (o richiederla manualmente) se mi allontano dall'itinerario in modo da poter raggiungere la mia destinazione senza perdermi.
   - *AC:* `AC-US08-01` … `AC-US08-06` (rilevamento deviazione e proposta ricalcolo, accettazione/rifiuto senza sovrascrittura, ricalcolo manuale).
 
+### Epica: `notifiche`
+
 - **US-09 — Avvisi e notifiche di segnalazioni in tempo reale** (`RF6`, `RF11`, `UC9`)
   - *Storia:* Come utente in navigazione, voglio ricevere avvisi immediati su nuove segnalazioni comparse lungo il tratto che devo ancora percorrere in modo da poter evitare imprevisti o pericoli improvvisi.
-  - *AC:* `AC-US09-01` … `AC-US09-06` (notifica su nuove segnalazioni solo nel tratto rimanente, raggruppamento ordinato, consultazione dettaglio ed esclusione segnalazioni rimosse).[cite: 1, 2, 3]
-
-### Epica: `segnalazioni-moderazione`
+  - *AC:* `AC-US09-01` … `AC-US09-06` (notifica su nuove segnalazioni solo nel tratto rimanente, raggruppamento ordinato, consultazione dettaglio ed esclusione segnalazioni rimosse).
 
 - **US-10 — Mappa e consultazione segnalazioni** (`RF11`, `UC10`)
   - *Storia:* Come utente, voglio consultare le segnalazioni presenti in una determinata area o lungo un itinerario in modo da poter prendere visione dei problemi/criticità segnalati da altri cittadini.
@@ -113,7 +116,7 @@ Ogni User Story contiene gli Acceptance Criteria (`AC-USxx-yy`) da tradurre in s
 
 - **US-15 — Rimozione segnalazioni improprie o non valide (operatore)** (`RF10`, `UC15`)
   - *Storia:* Come operatore comunale, voglio rimuovere le segnalazioni abusive, false o non più valide in modo che i dati usati per il calcolo dei percorsi e le analisi aggregate rimangano puliti e veritieri.
-  - *AC:* `AC-US15-01` … `AC-US15-04` (riepilogo e conferma esplicita, rimozione/invalidazione ed esclusione immediata da percorsi e analisi, annullamento senza modifiche, gestione errori di rimozione).[cite: 1, 2, 3]
+  - *AC:* `AC-US15-01` … `AC-US15-04` (riepilogo e conferma esplicita, rimozione/invalidazione ed esclusione immediata da percorsi e analisi, annullamento senza modifiche, gestione errori di rimozione).
 
 ### Epica: `tandem`
 
@@ -135,9 +138,9 @@ Ogni User Story contiene gli Acceptance Criteria (`AC-USxx-yy`) da tradurre in s
 
 - **US-20 — Consultazione dei dettagli di un Tandem** (`RF5`, `UC20`)
   - *Storia:* Come utente registrato, voglio consultare i dettagli aggiornati di un gruppo Tandem (sia dai risultati di ricerca sia tra quelli a cui partecipo) in modo da verificarne percorso, orario e partecipanti prima o durante l'organizzazione del rientro.
-  - *AC:* `AC-US20-01` … `AC-US20-04` (dettagli aggiornati da ricerca, sezione "I miei Tandem", gruppo non più disponibile/annullato, gestione errori di recupero dati).[cite: 1, 2, 3]
+  - *AC:* `AC-US20-01` … `AC-US20-04` (dettagli aggiornati da ricerca, sezione "I miei Tandem", gruppo non più disponibile/annullato, gestione errori di recupero dati).
 
-### Epica: `analisi-comune`
+### Epica: `gestione-comunale`
 
 - **US-21 — Consultazione analisi territoriali aggregate (operatore)** (`RF9`, `UC21`)
   - *Storia:* Come operatore comunale, voglio consultare mappe e dashboard di dati aggregati e anonimi sulle segnalazioni e sulle criticità ricorrenti nelle diverse zone della città in modo da individuare le aree più critiche nel rispetto della privacy dei cittadini.
@@ -145,10 +148,10 @@ Ogni User Story contiene gli Acceptance Criteria (`AC-USxx-yy`) da tradurre in s
 
 - **US-22 — Filtraggio delle analisi per tipologia e periodo (operatore)** (`RF9`, `UC22`)
   - *Storia:* Come operatore comunale, voglio filtrare i dati aggregati della dashboard per tipologia di criticità e arco temporale in modo da isolare fenomeni specifici e pianificare interventi mirati (es. potenziamento dell'illuminazione o pattugliamenti).
-  - *AC:* `AC-US22-01` … `AC-US22-05` (aggiornamento risultati per tipologia e periodo, validazione intervallo temporale, assenza dati per filtri applicati, tutela anonimato su campioni ridotti, errori di elaborazione).[cite: 1, 2, 3]
+  - *AC:* `AC-US22-01` … `AC-US22-05` (aggiornamento risultati per tipologia e periodo, validazione intervallo temporale, assenza dati per filtri applicati, tutela anonimato su campioni ridotti, errori di elaborazione).
 
 ### Epica: `nogozone`
 
 - **US-23 — Creazione e gestione NoGoZone personali** (`RF8`, `UC23`)
   - *Storia:* Come utente registrato, voglio definire, visualizzare e salvare sulla mappa delle "NoGoZone" personali in modo che il navigatore eviti sempre di farmi attraversare tali aree durante il calcolo degli itinerari.
-  - *AC:* `AC-US23-01` … `AC-US23-08` (esclusione dal routing, rimozione vincolo all'eliminazione, visualizzazione zone su mappa, salvataggio e creazione multipla, validazione confini, gestione errori e nessun percorso compatibile).[cite: 1, 2, 3]
+  - *AC:* `AC-US23-01` … `AC-US23-08` (esclusione dal routing, rimozione vincolo all'eliminazione, visualizzazione zone su mappa, salvataggio e creazione multipla, validazione confini, gestione errori e nessun percorso compatibile)[cite: 1, 2, 3].
