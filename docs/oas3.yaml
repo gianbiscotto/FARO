@@ -1,0 +1,412 @@
+openapi: 3.0.3
+info:
+  title: Faro API
+  description: >-
+    Specifiche OpenAPI 3.0 per la piattaforma di navigazione pedonale Faro
+    (Comune di Trento). Include la gestione dell'autenticazione, della
+    registrazione cittadini, delle sessioni sicure e dell'integrazione Google
+    SSO.
+  version: 1.0.0
+servers:
+  - url: http://localhost:3000
+    description: Server di sviluppo locale
+  - url: /
+    description: Server corrente
+
+tags:
+  - name: Autenticazione
+    description: Endpoint per registrazione, verifica email e OAuth 2.0 (US-01 / RF3 / UC1)
+
+paths:
+  /api/auth/register:
+    post:
+      tags:
+        - Autenticazione
+      summary: Registrazione di un nuovo cittadino tramite email e password
+      description: >-
+        Crea un nuovo account in stato 'pending_verification', genera un token
+        crittografico temporaneo valido 24 ore e invia un'email contenente il
+        link di verifica.
+      operationId: registerCitizen
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegisterRequest'
+      responses:
+        '201':
+          description: Registrazione avviata con successo ed email di verifica inviata
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RegisterSuccessResponse'
+        '400':
+          description: Dati mancanti o non conformi ai criteri di validazione (formato email, robustezza password o nickname)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationErrorResponse'
+        '409':
+          description: Email o nickname già esistente a sistema
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '429':
+          description: Limite di richieste superato (max 5 tentativi per IP ogni 15 minuti)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /api/auth/verify-email:
+    post:
+      tags:
+        - Autenticazione
+      summary: Conferma dell'indirizzo email tramite token
+      description: >-
+        Valida il token ricevuto via email. Se il token è valido e non scaduto,
+        lo stato dell'utente viene aggiornato ad 'active' e il token viene
+        consumato.
+      operationId: verifyEmail
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VerifyEmailRequest'
+      responses:
+        '200':
+          description: Indirizzo email verificato con successo e account attivato
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VerifyEmailSuccessResponse'
+        '400':
+          description: Token assente, malformato o già utilizzato
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '410':
+          description: Token scaduto (superate le 24 ore dalla generazione)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /api/auth/resend-verification:
+    post:
+      tags:
+        - Autenticazione
+      summary: Reinoltro del link di verifica email
+      description: >-
+        Invalida eventuali token attivi precedenti e invia una nuova email con
+        un nuovo link di conferma se l'account è in stato 'pending_verification'.
+      operationId: resendVerificationEmail
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ResendVerificationRequest'
+      responses:
+        '200':
+          description: Conferma di presa in carico della richiesta (anti-enumerazione)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GenericSuccessResponse'
+        '400':
+          description: Formato email non valido
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationErrorResponse'
+        '429':
+          description: Limite di reinoltri superato (max 3 tentativi per email/IP ogni 15 minuti)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /api/auth/google:
+    get:
+      tags:
+        - Autenticazione
+      summary: Avvia il flusso OAuth 2.0 Authorization Code Flow con Google
+      description: >-
+        Genera uno stato crittografico CSRF (memorizzato in un cookie
+        temporaneo) e reindirizza il client verso la pagina di autorizzazione
+        Google.
+      operationId: startGoogleAuth
+      parameters:
+        - name: redirect_uri
+          in: query
+          required: false
+          description: URL facoltativo di atterraggio frontend post-autenticazione (validato su whitelist)
+          schema:
+            type: string
+            format: uri
+      responses:
+        '302':
+          description: Reindirizzamento verso accounts.google.com
+          headers:
+            Location:
+              schema:
+                type: string
+              description: URI di destinazione Google OAuth 2.0 con parametri client_id, scope, redirect_uri e state
+            Set-Cookie:
+              schema:
+                type: string
+              description: Cookie di sessione temporaneo con stato CSRF (SameSite=Lax, HttpOnly)
+
+  /api/auth/google/callback:
+    get:
+      tags:
+        - Autenticazione
+      summary: Callback per Google OAuth 2.0
+      description: >-
+        Riceve l'authorization code da Google, valida il parametro state CSRF,
+        richiede i token e le informazioni utente a Google, crea o collega
+        l'account cittadino in stato 'active' e imposta il cookie di sessione
+        HTTP-only 'auth_token'.
+      operationId: googleAuthCallback
+      parameters:
+        - name: code
+          in: query
+          required: false
+          description: Authorization code emesso da Google
+          schema:
+            type: string
+        - name: state
+          in: query
+          required: false
+          description: Valore di verifica anti-CSRF
+          schema:
+            type: string
+        - name: error
+          in: query
+          required: false
+          description: Codice di errore restituito da Google (es. access_denied)
+          schema:
+            type: string
+      responses:
+        '302':
+          description: Reindirizzamento al frontend (con sessione impostata in caso di successo o parametro di errore se fallito)
+          headers:
+            Location:
+              schema:
+                type: string
+              description: URL di atterraggio frontend (/app/map in caso di successo, /auth/login?error=... in caso di fallimento)
+            Set-Cookie:
+              schema:
+                type: string
+              description: Cookie di autenticazione HTTP-only 'auth_token' contenente il JWT dell'utente
+        '400':
+          description: Parametri di callback mancanti, non validi o state CSRF errato
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: Conflitto di identità non riconciliabile tra account Google ed esistente
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+components:
+  securitySchemes:
+    cookieAuth:
+      type: apiKey
+      in: cookie
+      name: auth_token
+      description: Cookie di sessione HTTP-only contenente il JWT autenticato (SameSite=Strict, Secure in prod)
+
+  schemas:
+    RegisterRequest:
+      type: object
+      required:
+        - nickname
+        - email
+        - password
+      properties:
+        nickname:
+          type: string
+          minLength: 3
+          maxLength: 30
+          pattern: '^[a-zA-Z0-9_-]+$'
+          example: mario_rossi
+          description: Nickname univoco dell'utente (alfanumerico con trattini o underscore)
+        email:
+          type: string
+          format: email
+          maxLength: 255
+          example: mario.rossi@example.com
+          description: Indirizzo email univoco del cittadino
+        password:
+          type: string
+          format: password
+          minLength: 8
+          maxLength: 128
+          example: 'Password123!'
+          description: Password conforme ai criteri (minimo 8 caratteri, almeno una maiuscola, un numero e un simbolo speciale)
+
+    RegisterSuccessResponse:
+      type: object
+      required:
+        - success
+        - message
+        - data
+      properties:
+        success:
+          type: boolean
+          example: true
+        message:
+          type: string
+          example: Registrazione completata con successo. Controlla la tua casella email per verificare l'account.
+        data:
+          type: object
+          required:
+            - userId
+            - email
+            - status
+          properties:
+            userId:
+              type: string
+              format: uuid
+              example: d290f1ee-6c54-4b01-90e6-d701748f0851
+            email:
+              type: string
+              format: email
+              example: mario.rossi@example.com
+            status:
+              type: string
+              enum:
+                - pending_verification
+              example: pending_verification
+
+    VerifyEmailRequest:
+      type: object
+      required:
+        - token
+      properties:
+        token:
+          type: string
+          example: a1b2c3d4e5f60718293a4b5c6d7e8f90123456789abcdef0123456789abcdef0
+          description: Token crittografico temporaneo ricevuto tramite link email
+
+    VerifyEmailSuccessResponse:
+      type: object
+      required:
+        - success
+        - message
+        - data
+      properties:
+        success:
+          type: boolean
+          example: true
+        message:
+          type: string
+          example: Indirizzo email verificato con successo. Ora puoi effettuare l'accesso.
+        data:
+          type: object
+          required:
+            - userId
+            - status
+          properties:
+            userId:
+              type: string
+              format: uuid
+              example: d290f1ee-6c54-4b01-90e6-d701748f0851
+            status:
+              type: string
+              enum:
+                - active
+              example: active
+
+    ResendVerificationRequest:
+      type: object
+      required:
+        - email
+      properties:
+        email:
+          type: string
+          format: email
+          example: mario.rossi@example.com
+
+    GenericSuccessResponse:
+      type: object
+      required:
+        - success
+        - message
+      properties:
+        success:
+          type: boolean
+          example: true
+        message:
+          type: string
+          example: Se l'indirizzo email è registrato e non ancora verificato, riceverai a breve un nuovo link di conferma.
+
+    ValidationErrorDetail:
+      type: object
+      required:
+        - field
+        - message
+      properties:
+        field:
+          type: string
+          example: password
+        message:
+          type: string
+          example: La password deve contenere almeno 8 caratteri, una maiuscola, un numero e un simbolo speciale.
+
+    ValidationErrorResponse:
+      type: object
+      required:
+        - success
+        - error
+      properties:
+        success:
+          type: boolean
+          example: false
+        error:
+          type: object
+          required:
+            - code
+            - message
+          properties:
+            code:
+              type: string
+              example: VALIDATION_ERROR
+            message:
+              type: string
+              example: Dati di richiesta non validi
+            details:
+              type: array
+              items:
+                $ref: '#/components/schemas/ValidationErrorDetail'
+
+    ErrorResponse:
+      type: object
+      required:
+        - success
+        - error
+      properties:
+        success:
+          type: boolean
+          example: false
+        error:
+          type: object
+          required:
+            - code
+            - message
+          properties:
+            code:
+              type: string
+              example: RESOURCE_ALREADY_EXISTS
+            message:
+              type: string
+              example: L'indirizzo email o il nickname specificato è già registrato.
