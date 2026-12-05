@@ -65,4 +65,4 @@ Faro è un'app web di navigazione pedonale per il Comune di Trento. Oltre al tem
 | UC20 | Consultare un Tandem | Utente registrato | RF5 |
 | UC21 | Analizzare la distribuzione dei problemi sul territorio | Operatore | RF9 |
 | UC22 | Esaminare i problemi per tipologia e periodo | Operatore | RF9 |
-| UC23 | Creare una NoGoZone personale | Utente registrato | RF8 |
+| UC23 | Creare e gestire le NoGoZone personali | Utente registrato | RF8 |
