@@ -4,8 +4,8 @@ info:
   description: >-
     Specifiche OpenAPI 3.0 per la piattaforma di navigazione pedonale Faro
     (Comune di Trento). Include la gestione dell'autenticazione, della
-    registrazione cittadini, delle sessioni sicure e dell'integrazione Google
-    SSO.
+    registrazione cittadini, delle sessioni sicure, dell'integrazione Google
+    SSO e della gestione del profilo utente.
   version: 1.0.0
 servers:
   - url: http://localhost:3000
@@ -16,6 +16,8 @@ servers:
 tags:
   - name: Autenticazione
     description: Endpoint per registrazione, verifica email, login, gestione sessioni e OAuth 2.0 (US-01, US-02 / RF2, RF3 / UC1, UC2)
+  - name: Gestione Profilo
+    description: Endpoint per consultazione e aggiornamento profilo, cambio email e cancellazione account (US-03 / RF3 / UC3)
 
 paths:
   /api/auth/register:
@@ -369,6 +371,225 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
 
+  /api/user/profile:
+    get:
+      tags:
+        - Gestione Profilo
+      summary: Consultazione dei dati del profilo utente
+      description: >-
+        Restituisce i dati anagrafici e di configurazione del profilo dell'utente autenticato
+        (nickname, email, ruolo, provider, lingua preferita, timestamp). Richiede cookie di sessione valido.
+      operationId: getUserProfile
+      security:
+        - cookieAuth: []
+      responses:
+        '200':
+          description: Dati del profilo recuperati con successo
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserProfileResponse'
+        '401':
+          description: Cookie assente, token non valido, scaduto o versione revocata
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Accesso al profilo non consentito per lo stato dell'account
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+    put:
+      tags:
+        - Gestione Profilo
+      summary: Aggiornamento anagrafica e preferenze del profilo
+      description: >-
+        Permette di aggiornare il nickname (con verifica formato e unicità case-insensitive)
+        e/o la lingua preferita (it, en, de).
+      operationId: updateUserProfile
+      security:
+        - cookieAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateProfileRequest'
+      responses:
+        '200':
+          description: Profilo aggiornato con successo
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UpdateProfileResponse'
+        '400':
+          description: Dati non validi (formato nickname errato o lingua non supportata)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationErrorResponse'
+        '401':
+          description: Sessione non valida o scaduta
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: Nickname già assegnato a un altro utente a sistema
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /api/user/email/change-request:
+    post:
+      tags:
+        - Gestione Profilo
+      summary: Richiesta di modifica dell'indirizzo email
+      description: >-
+        Avvia la procedura di modifica dell'indirizzo email per gli account locali.
+        Verifica la password attuale e l'unicità della nuova email, genera un token
+        crittografico temporaneo valido 24 ore e invia il link di conferma al nuovo indirizzo.
+      operationId: requestEmailChange
+      security:
+        - cookieAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RequestEmailChangeRequest'
+      responses:
+        '200':
+          description: Richiesta accolta ed email di verifica inviata al nuovo indirizzo
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GenericSuccessResponse'
+        '400':
+          description: Formato email non valido o nuova email coincidente con quella attuale
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationErrorResponse'
+        '401':
+          description: Password attuale non corretta o sessione non valida
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Modifica email non consentita per utenti Google SSO o con ruolo operatore
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: Indirizzo email già associato a un altro account a sistema
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '429':
+          description: Limite richieste superato (max 3 richieste all'ora)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /api/user/email/confirm-change:
+    post:
+      tags:
+        - Gestione Profilo
+      summary: Conferma della modifica dell'indirizzo email tramite token
+      description: >-
+        Convalida il token crittografico monouso ricevuto via email. Se valido e non scaduto,
+        aggiorna l'indirizzo email a sistema e consuma il token. Non richiede autenticazione.
+      operationId: confirmEmailChange
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ConfirmEmailChangeRequest'
+      responses:
+        '200':
+          description: Indirizzo email aggiornato con successo
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConfirmEmailChangeResponse'
+        '400':
+          description: Token assente, malformato o già utilizzato
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: Impossibile completare il cambio email (indirizzo registrato da un altro utente nell'intervallo)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '410':
+          description: Token scaduto (oltre 24 ore dalla generazione)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /api/user/account:
+    delete:
+      tags:
+        - Gestione Profilo
+      summary: Cancellazione permanente dell'account (Diritto all'Oblio - GDPR Art. 17)
+      description: >-
+        Elimina in modo sicuro e irreversibile l'account dell'utente corrente.
+        Richiede conferma della password per account locali o conferma testuale per account Google SSO.
+        Anonimizza i dati personali, dissocia le segnalazioni storiche, rimuove le NoGoZone e invalida la sessione.
+      operationId: deleteUserAccount
+      security:
+        - cookieAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DeleteAccountRequest'
+      responses:
+        '200':
+          description: Account eliminato e sessione revocata con successo
+          headers:
+            Set-Cookie:
+              schema:
+                type: string
+              description: Cookie 'auth_token' revocato con Max-Age=0
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GenericSuccessResponse'
+        '400':
+          description: Dati di conferma eliminazione mancanti o non conformi
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationErrorResponse'
+        '401':
+          description: Password di conferma errata o sessione non valida
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Operazione non consentita per account con ruolo operatore
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
 components:
   securitySchemes:
     cookieAuth:
@@ -684,6 +905,7 @@ components:
             - pending_verification
             - active
             - suspended
+            - deleted
           example: active
         authProvider:
           type: string
@@ -691,6 +913,22 @@ components:
             - local
             - google
           example: local
+        preferredLanguage:
+          type: string
+          enum:
+            - it
+            - en
+            - de
+          example: it
+          description: Lingua preferita dell'utente
+        createdAt:
+          type: string
+          format: date-time
+          example: '2026-03-01T10:00:00.000Z'
+        updatedAt:
+          type: string
+          format: date-time
+          example: '2026-03-05T14:30:00.000Z'
 
     UserProfileResponse:
       type: object
@@ -708,3 +946,107 @@ components:
           properties:
             user:
               $ref: '#/components/schemas/UserProfileDto'
+
+    UpdateProfileRequest:
+      type: object
+      properties:
+        nickname:
+          type: string
+          minLength: 3
+          maxLength: 30
+          pattern: '^[a-zA-Z0-9_-]+$'
+          example: mario_trentino
+          description: Nuovo nickname dell'utente (alfanumerico con trattini o underscore)
+        preferredLanguage:
+          type: string
+          enum:
+            - it
+            - en
+            - de
+          example: en
+          description: Lingua preferita dell'utente per interfaccia e comunicazioni
+
+    UpdateProfileResponse:
+      type: object
+      required:
+        - success
+        - message
+        - data
+      properties:
+        success:
+          type: boolean
+          example: true
+        message:
+          type: string
+          example: Profilo aggiornato con successo.
+        data:
+          type: object
+          required:
+            - user
+          properties:
+            user:
+              $ref: '#/components/schemas/UserProfileDto'
+
+    RequestEmailChangeRequest:
+      type: object
+      required:
+        - newEmail
+        - currentPassword
+      properties:
+        newEmail:
+          type: string
+          format: email
+          maxLength: 255
+          example: nuova.email@example.com
+          description: Nuovo indirizzo email da associare all'account
+        currentPassword:
+          type: string
+          format: password
+          example: Password123!
+          description: Password attuale dell'utente locale per verifica di sicurezza
+
+    ConfirmEmailChangeRequest:
+      type: object
+      required:
+        - token
+      properties:
+        token:
+          type: string
+          example: a1b2c3d4e5f60718293a4b5c6d7e8f90123456789abcdef0123456789abcdef0
+          description: Token crittografico temporaneo ricevuto al nuovo indirizzo email
+
+    ConfirmEmailChangeResponse:
+      type: object
+      required:
+        - success
+        - message
+        - data
+      properties:
+        success:
+          type: boolean
+          example: true
+        message:
+          type: string
+          example: Indirizzo email aggiornato con successo.
+        data:
+          type: object
+          required:
+            - email
+          properties:
+            email:
+              type: string
+              format: email
+              example: nuova.email@example.com
+
+    DeleteAccountRequest:
+      type: object
+      properties:
+        currentPassword:
+          type: string
+          format: password
+          example: Password123!
+          description: Password attuale (obbligatoria per utenti con credenziali locali)
+        confirmationText:
+          type: string
+          example: ELIMINA
+          description: Testo di conferma esplicita 'ELIMINA' (obbligatorio per utenti Google SSO)
