@@ -15,7 +15,7 @@ servers:
 
 tags:
   - name: Autenticazione
-    description: Endpoint per registrazione, verifica email e OAuth 2.0 (US-01 / RF3 / UC1)
+    description: Endpoint per registrazione, verifica email, login, gestione sessioni e OAuth 2.0 (US-01, US-02 / RF2, RF3 / UC1, UC2)
 
 paths:
   /api/auth/register:
@@ -130,6 +130,158 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
+
+  /api/auth/login:
+    post:
+      tags:
+        - Autenticazione
+      summary: Autenticazione utente con credenziali locali (email e password)
+      description: >-
+        Verifica email e password per cittadini e operatori comunali. Se le credenziali
+        sono valide e l'account è attivo, imposta il cookie di sessione HTTP-only 'auth_token'.
+        Per gli operatori al primo accesso ('must_change_password' = true), imposta un token
+        provvisorio con scope 'password_change' e richiede l'aggiornamento obbligatorio della password.
+      operationId: login
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+      responses:
+        '200':
+          description: Autenticazione completata con successo o primo accesso con cambio password richiesto
+          headers:
+            Set-Cookie:
+              schema:
+                type: string
+              description: Cookie di sessione HTTP-only 'auth_token' contenente il JWT (SameSite=Strict, Secure in prod)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoginSuccessResponse'
+        '400':
+          description: Dati mancanti o formato email non valido
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationErrorResponse'
+        '401':
+          description: Credenziali non valide (email inesistente o password errata - anti-enumerazione)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Account non ancora verificato o sospeso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '429':
+          description: Limite tentativi di login superato (max 5 tentativi consecutivi per IP/email ogni 15 minuti)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /api/auth/change-password:
+    post:
+      tags:
+        - Autenticazione
+      summary: Aggiornamento obbligatorio o ordinario della password
+      description: >-
+        Permette l'aggiornamento della password temporanea al primo accesso per gli operatori
+        comunali o l'aggiornamento credenziali per utenti autenticati. Richiede la password
+        attuale e convalida la nuova password secondo i criteri di robustezza. Rimuove il flag
+        'must_change_password' ed emette un nuovo cookie con privilegi completi.
+      operationId: changePassword
+      security:
+        - cookieAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ChangePasswordRequest'
+      responses:
+        '200':
+          description: Password aggiornata con successo e sessione rinnovata
+          headers:
+            Set-Cookie:
+              schema:
+                type: string
+              description: Nuovo cookie HTTP-only 'auth_token' con pieni privilegi
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GenericSuccessResponse'
+        '400':
+          description: Nuova password non conforme ai criteri di sicurezza o coincidente con quella attuale
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationErrorResponse'
+        '401':
+          description: Sessione non valida o password attuale errata
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /api/auth/me:
+    get:
+      tags:
+        - Autenticazione
+      summary: Introspezione e profilo della sessione utente corrente
+      description: >-
+        Verifica la validità del cookie di sessione HTTP-only 'auth_token' e restituisce
+        i dettagli essenziali del profilo utente e il ruolo associato. Nega l'accesso se
+        l'utente deve completare il cambio password obbligatorio.
+      operationId: getCurrentUser
+      security:
+        - cookieAuth: []
+      responses:
+        '200':
+          description: Dati della sessione utente corrente validati
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserProfileResponse'
+        '401':
+          description: Cookie assente, token non valido, scaduto o versione revocata
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Richiesto cambio password obbligatorio prima di accedere alle API
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /api/auth/logout:
+    post:
+      tags:
+        - Autenticazione
+      summary: Disconnessione e invalidazione della sessione corrente
+      description: >-
+        Termina la sessione dell'utente invalidando il cookie 'auth_token' (scadenza impostata
+        nel passato) e revocando il token a database incrementando token_version.
+      operationId: logout
+      responses:
+        '200':
+          description: Logout completato con successo e cookie rimosso
+          headers:
+            Set-Cookie:
+              schema:
+                type: string
+              description: Cookie azzerato con Max-Age=0 ed Expires nel passato
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GenericSuccessResponse'
 
   /api/auth/google:
     get:
@@ -410,3 +562,149 @@ components:
             message:
               type: string
               example: L'indirizzo email o il nickname specificato è già registrato.
+
+    LoginRequest:
+      type: object
+      required:
+        - email
+        - password
+      properties:
+        email:
+          type: string
+          format: email
+          example: mario.rossi@example.com
+          description: Indirizzo email registrato dell'utente
+        password:
+          type: string
+          format: password
+          example: Password123!
+          description: Password dell'account (temporanea o definitiva)
+
+    AuthUserDto:
+      type: object
+      required:
+        - id
+        - nickname
+        - email
+        - role
+      properties:
+        id:
+          type: string
+          format: uuid
+          example: d290f1ee-6c54-4b01-90e6-d701748f0851
+        nickname:
+          type: string
+          example: mario_rossi
+        email:
+          type: string
+          format: email
+          example: mario.rossi@example.com
+        role:
+          type: string
+          enum:
+            - citizen
+            - operator
+          example: citizen
+
+    LoginSuccessResponse:
+      type: object
+      required:
+        - success
+        - message
+        - data
+      properties:
+        success:
+          type: boolean
+          example: true
+        message:
+          type: string
+          example: Autenticazione completata con successo.
+        data:
+          type: object
+          required:
+            - user
+            - mustChangePassword
+          properties:
+            user:
+              $ref: '#/components/schemas/AuthUserDto'
+            mustChangePassword:
+              type: boolean
+              example: false
+              description: Indica se l'utente deve obbligatoriamente cambiare password prima di accedere alle funzioni applicative
+
+    ChangePasswordRequest:
+      type: object
+      required:
+        - currentPassword
+        - newPassword
+      properties:
+        currentPassword:
+          type: string
+          format: password
+          example: TempP@ss2026!
+          description: Password attuale o temporanea fornita via provisioning
+        newPassword:
+          type: string
+          format: password
+          minLength: 8
+          maxLength: 128
+          example: NuovaPasswordSicura2026!
+          description: Nuova password conforme ai requisiti di robustezza
+
+    UserProfileDto:
+      type: object
+      required:
+        - id
+        - nickname
+        - email
+        - role
+        - status
+        - authProvider
+      properties:
+        id:
+          type: string
+          format: uuid
+          example: d290f1ee-6c54-4b01-90e6-d701748f0851
+        nickname:
+          type: string
+          example: mario_rossi
+        email:
+          type: string
+          format: email
+          example: mario.rossi@example.com
+        role:
+          type: string
+          enum:
+            - citizen
+            - operator
+          example: citizen
+        status:
+          type: string
+          enum:
+            - pending_verification
+            - active
+            - suspended
+          example: active
+        authProvider:
+          type: string
+          enum:
+            - local
+            - google
+          example: local
+
+    UserProfileResponse:
+      type: object
+      required:
+        - success
+        - data
+      properties:
+        success:
+          type: boolean
+          example: true
+        data:
+          type: object
+          required:
+            - user
+          properties:
+            user:
+              $ref: '#/components/schemas/UserProfileDto'
