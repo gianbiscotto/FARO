@@ -5,7 +5,7 @@ info:
     Specifiche OpenAPI 3.0 per la piattaforma di navigazione pedonale Faro
     (Comune di Trento). Include la gestione dell'autenticazione, della
     registrazione cittadini, delle sessioni sicure, dell'integrazione Google
-    SSO e della gestione del profilo utente.
+    SSO, della gestione del profilo utente e della privacy/consensi dati.
   version: 1.0.0
 servers:
   - url: http://localhost:3000
@@ -18,6 +18,8 @@ tags:
     description: Endpoint per registrazione, verifica email, login, gestione sessioni e OAuth 2.0 (US-01, US-02 / RF2, RF3 / UC1, UC2)
   - name: Gestione Profilo
     description: Endpoint per consultazione e aggiornamento profilo, cambio email e cancellazione account (US-03 / RF3 / UC3)
+  - name: Gestione Privacy
+    description: Endpoint per consultazione, aggiornamento consensi privacy e audit trail GDPR (US-04 / RF3 / UC4)
 
 paths:
   /api/auth/register:
@@ -590,6 +592,136 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
 
+  /api/user/privacy-consents:
+    get:
+      tags:
+        - Gestione Privacy
+      summary: Consultazione dei consensi privacy dell'utente
+      description: >-
+        Restituisce lo stato corrente dei consensi privacy del cittadino autenticato
+        (acquisizione posizione GPS in tempo reale e condivisione dati aggregati
+        e anonimi per il Comune) e il relativo timestamp di aggiornamento.
+      operationId: getUserPrivacyConsents
+      security:
+        - cookieAuth: []
+      responses:
+        '200':
+          description: Preferenze privacy recuperate con successo
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PrivacyConsentsResponse'
+        '401':
+          description: Cookie assente, token non valido o scaduto
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Accesso non consentito per il ruolo dell'utente (operatore comunale) o account disabilitato
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+    put:
+      tags:
+        - Gestione Privacy
+      summary: Aggiornamento granulare dei consensi privacy
+      description: >-
+        Aggiorna in modo indipendente o congiunto i consensi per l'uso della posizione GPS
+        (live tracking, ricalcolo tragitto e avvisi di prossimità) e per la condivisione
+        dei dati per analisi aggregate comunali (RF9). Ha effetto immediato.
+      operationId: updateUserPrivacyConsents
+      security:
+        - cookieAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdatePrivacyConsentsRequest'
+      responses:
+        '200':
+          description: Preferenze privacy aggiornate con successo
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UpdatePrivacyConsentsResponse'
+        '400':
+          description: Dati non validi (tipi non booleani o corpo richiesta vuoto)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationErrorResponse'
+        '401':
+          description: Sessione non valida o scaduta
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Operazione non consentita per il ruolo operatore o account disabilitato
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '429':
+          description: Limite richieste superato (max 20 modifiche al minuto)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /api/user/privacy-consents/history:
+    get:
+      tags:
+        - Gestione Privacy
+      summary: Consultazione dello storico variazioni consensi (Audit GDPR Art. 15)
+      description: >-
+        Restituisce lo storico cronologico delle modifiche apportate ai consensi privacy
+        dell'utente per finalità di trasparenza, conformità e diritto di accesso GDPR.
+      operationId: getUserPrivacyConsentsHistory
+      security:
+        - cookieAuth: []
+      parameters:
+        - name: limit
+          in: query
+          description: Numero massimo di voci da restituire (default 20, max 50)
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 50
+            default: 20
+        - name: offset
+          in: query
+          description: Numero di voci da saltare per paginazione (default 0)
+          required: false
+          schema:
+            type: integer
+            minimum: 0
+            default: 0
+      responses:
+        '200':
+          description: Storico delle modifiche consensi recuperato con successo
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PrivacyConsentsHistoryResponse'
+        '401':
+          description: Sessione non valida o scaduta
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Accesso non consentito per il ruolo dell'utente
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
 components:
   securitySchemes:
     cookieAuth:
@@ -1050,3 +1182,123 @@ components:
           type: string
           example: ELIMINA
           description: Testo di conferma esplicita 'ELIMINA' (obbligatorio per utenti Google SSO)
+
+    PrivacyConsentsDto:
+      type: object
+      required:
+        - consentGps
+        - consentAggregateAnalytics
+        - updatedAt
+      properties:
+        consentGps:
+          type: boolean
+          example: true
+          description: Autorizzazione all'acquisizione e monitoraggio della posizione GPS in tempo reale per navigazione live e ricalcolo
+        consentAggregateAnalytics:
+          type: boolean
+          example: false
+          description: Autorizzazione all'inclusione dei dati di spostamento in forma anonima e aggregata per analisi comunali (RF9)
+        updatedAt:
+          type: string
+          format: date-time
+          example: '2026-12-05T10:15:30.000Z'
+          description: Timestamp dell'ultimo aggiornamento delle preferenze di consenso
+
+    PrivacyConsentsResponse:
+      type: object
+      required:
+        - success
+        - data
+      properties:
+        success:
+          type: boolean
+          example: true
+        data:
+          $ref: '#/components/schemas/PrivacyConsentsDto'
+
+    UpdatePrivacyConsentsRequest:
+      type: object
+      properties:
+        consentGps:
+          type: boolean
+          example: false
+          description: Concessione (true) o revoca (false) del consenso all'acquisizione della posizione GPS in tempo reale
+        consentAggregateAnalytics:
+          type: boolean
+          example: true
+          description: Concessione (true) o revoca (false) della condivisione dati anonimi per analisi aggregate del Comune (RF9)
+      description: Almeno uno dei campi deve essere fornito. I campi omessi mantengono il valore corrente.
+
+    UpdatePrivacyConsentsResponse:
+      type: object
+      required:
+        - success
+        - message
+        - data
+      properties:
+        success:
+          type: boolean
+          example: true
+        message:
+          type: string
+          example: Preferenze sulla privacy aggiornate con successo.
+        data:
+          $ref: '#/components/schemas/PrivacyConsentsDto'
+
+    PrivacyConsentAuditItemDto:
+      type: object
+      required:
+        - id
+        - consentType
+        - newValue
+        - changedAt
+      properties:
+        id:
+          type: string
+          format: uuid
+          example: e98e4f1a-b3c2-482a-a92c-0e86b3a0c5f1
+        consentType:
+          type: string
+          enum:
+            - gps
+            - aggregate_analytics
+          example: gps
+          description: Tipologia di consenso privacy modificata
+        oldValue:
+          type: boolean
+          nullable: true
+          example: true
+          description: Valore precedente del consenso (null al momento della prima registrazione)
+        newValue:
+          type: boolean
+          example: false
+          description: Nuovo valore registrato del consenso
+        changedAt:
+          type: string
+          format: date-time
+          example: '2026-12-05T10:15:30.000Z'
+          description: Data e ora della modifica
+
+    PrivacyConsentsHistoryResponse:
+      type: object
+      required:
+        - success
+        - data
+      properties:
+        success:
+          type: boolean
+          example: true
+        data:
+          type: object
+          required:
+            - history
+            - total
+          properties:
+            history:
+              type: array
+              items:
+                $ref: '#/components/schemas/PrivacyConsentAuditItemDto'
+            total:
+              type: integer
+              example: 2
+              description: Conteggio totale degli eventi di audit registrati
