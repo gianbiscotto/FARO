@@ -32,7 +32,7 @@ I seguenti test unitari e di integrazione devono essere creati ed eseguiti prima
 | **T15** | `tests/integration/user/emailChangeConfirm.test.js` | `AC-US03-05` | **Conferma cambio email con token valido (Scenario 8)**: `POST /api/user/email/confirm-change` con token valido aggiorna `email` su `users`, imposta `consumed_at` sulla richiesta e risponde `200 OK`. L'endpoint funziona anche senza sessione utente attiva. |
 | **T16** | `tests/integration/user/emailChangeConfirm.test.js` | `AC-US03-05` | **Token scaduto o già consumato (Scenario 9)**: `POST /api/user/email/confirm-change` con token scaduto (> 24h) risponde `410 Gone` (`TOKEN_EXPIRED`); con token già consumato o manomesso risponde `400 Bad Request` (`INVALID_TOKEN`). L'email su `users` non viene modificata. |
 | **T17** | `tests/integration/user/emailChangeConfirm.test.js` | `AC-US03-05` | **Collisione concorrente in fase di conferma**: se la nuova email è stata registrata da un terzo utente prima del consumo del token, la richiesta di conferma fallisce transazionalmente con `409 Conflict` (`EMAIL_ALREADY_EXISTS`). |
-| **T18** | `tests/integration/user/deleteAccount.test.js` | `AC-US03-07` | **Cancellazione account cittadino locale (Scenario 10)**: `DELETE /api/user/account` con password corretta esegue soft delete a DB (`status='deleted'`), pseudonimizza email/nickname, elimina le NoGoZone dell'utente, imposta `author_user_id = NULL` sulle segnalazioni create, cancella il cookie `auth_token` con `Max-Age=0` e risponde `200 OK`. |
+| **T18** | `tests/integration/user/deleteAccount.test.js` | `AC-US03-07` | **Cancellazione account cittadino locale (Scenario 10)**: `DELETE /api/user/account` con password corretta esegue soft delete a DB (`status='deleted'`), pseudonimizza email/nickname, elimina le NoGoZone dell'utente, imposta `author_user_id = NULL` sulle segnalazioni create, cancella il cookie `auth_token` con `Max-Age=0` e risponde `200 OK`. Le tabelle `reports` e `no_go_zones` non esistono ancora in Sprint 1 (introdotte dalle epiche `notifiche` e `nogozone`): il test le crea come stub minimi (`reports(id, author_user_id)`, `no_go_zones(id, user_id)`) nell'helper di test. |
 | **T19** | `tests/integration/user/deleteAccount.test.js` | `AC-US03-07` | **Cancellazione account cittadino Google SSO**: `DELETE /api/user/account` per account Google con `confirmationText: "ELIMINA"` esegue l'anonimizzazione e la revoca cookie; con testo errato risponde `400 Bad Request`. |
 | **T20** | `tests/integration/user/deleteAccount.test.js` | `AC-US03-06`, `AC-US03-07` | **Divieto cancellazione Operatore Comunale (Scenario 11)**: `DELETE /api/user/account` invocato da un utente con ruolo `operator` risponde `403 Forbidden` (`OPERATION_NOT_ALLOWED`); il profilo operatore resta inalterato. |
 
@@ -64,7 +64,7 @@ I seguenti test unitari e di integrazione devono essere creati ed eseguiti prima
 - [ ] **Task 2.6**: Creare `tests/integration/user/updateProfile.test.js` (T07, T08, T09).
 - [ ] **Task 2.7**: Creare `tests/integration/user/emailChangeRequest.test.js` (T10, T11, T12, T13, T14).
 - [ ] **Task 2.8**: Creare `tests/integration/user/emailChangeConfirm.test.js` (T15, T16, T17).
-- [ ] **Task 2.9**: Creare `tests/integration/user/deleteAccount.test.js` (T18, T19, T20).
+- [ ] **Task 2.9**: Creare `tests/integration/user/deleteAccount.test.js` (T18, T19, T20) e predisporre in `tests/helpers/testDb.js` gli stub di `reports` e `no_go_zones` (solo ambiente di test, non migrazioni di produzione).
 
 ---
 
@@ -76,7 +76,7 @@ I seguenti test unitari e di integrazione devono essere creati ed eseguiti prima
   - `findByNicknameCaseInsensitive(nickname, excludeUserId)`: verifica univocità nickname escludendo l'utente corrente
   - `findByEmailCaseInsensitive(email, excludeUserId)`: verifica unicità email escludendo l'utente corrente
   - `updateEmail(userId, newEmail)`: aggiornamento effettivo dell'email con vincolo di unicità
-  - `softDeleteAndAnonymize(userId, anonymizedData)`: transazione SQL che marca `status = 'deleted'`, anonimizza campi personali, dissocia segnalazioni (`reports.author_user_id = NULL`) e rimuove `no_go_zones`
+  - `softDeleteAndAnonymize(userId, anonymizedData)`: transazione SQL che marca `status = 'deleted'`, anonimizza campi personali, dissocia segnalazioni (`reports.author_user_id = NULL`) e rimuove `no_go_zones` (le query su queste due tabelle sono eseguite solo se esistono, `to_regclass`); non elimina i record di `privacy_consent_audit_logs`
 - [ ] **Task 3.2**: Creare `src/repositories/emailChangeRepository.js`:
   - `createRequest({ userId, newEmail, tokenHash, expiresAt })`
   - `findValidByTokenHash(tokenHash)`: ricerca con filtro su `consumed_at IS NULL` ed `expires_at > CURRENT_TIMESTAMP`

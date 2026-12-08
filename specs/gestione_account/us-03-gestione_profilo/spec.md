@@ -37,12 +37,12 @@
   - Se il token è scaduto, risponde con `410 Gone`.
   - Se, nell'intervallo tra la richiesta e la conferma, la `newEmail` è stata occupata da un altro utente, il sistema rifiuta la conferma con `409 Conflict` e annulla la richiesta.
 - **`AC-US03-06` (Vincoli per utenti Google SSO ed Operatori)**:
-  - Per gli utenti con `auth_provider = 'google'`, la modifica dell'indirizzo email tramite API locale è interdetta (`403 Forbidden` con codice `EMAIL_MANAGED_BY_EXTERNAL_PROVIDER`), in quanto l'identità e l'indirizzo sono federati da Google Identity.
-  - Per gli utenti con ruolo `operator`, la modifica dell'email è interdetta via self-service e riservata alle procedure amministrative del Comune.
+  - Per gli utenti con `auth_provider = 'google'`, la modifica dell'indirizzo email tramite API locale è interdetta (`403 Forbidden` con codice `EMAIL_CHANGE_NOT_PERMITTED`), in quanto l'identità e l'indirizzo sono federati da Google Identity.
+  - Per gli utenti con ruolo `operator`, la modifica dell'email è interdetta via self-service (`403 Forbidden`, codice `EMAIL_CHANGE_NOT_PERMITTED`) e riservata alle procedure amministrative del Comune.
 - **`AC-US03-07` (Cancellazione account e Diritto all'Oblio - GDPR Art. 17)**:
   - L'utente registrato (cittadino) può richiedere l'eliminazione permanente del proprio account.
-  - Per gli account locali è obbligatoria la verifica della `currentPassword`; per gli account Google SSO è richiesta una conferma esplicita di conferma (`confirmNickname` o token OAuth).
-  - Il sistema esegue una cancellazione logica con anonimizzazione irreversibile: lo stato passa a `deleted`, i campi `email`, `nickname`, `password_hash`, `google_id` vengono pseudonimizzati/sovrascritti, le NoGoZone personali vengono eliminate fisicamente e le segnalazioni storiche create dall'utente vengono dissociate (`user_id = NULL`), mantenendone il valore informativo per la sicurezza stradale collettiva.
+  - Per gli account locali è obbligatoria la verifica della `currentPassword`; per gli account Google SSO è richiesta la conferma testuale esplicita `confirmationText: "ELIMINA"` (non è prevista una re-autenticazione OAuth). L'operazione non è consentita agli operatori (`403 OPERATION_NOT_ALLOWED`).
+  - Il sistema esegue una cancellazione logica con anonimizzazione irreversibile: lo stato passa a `deleted`, i campi `email`, `nickname`, `password_hash`, `google_id` vengono pseudonimizzati/sovrascritti, le NoGoZone personali vengono eliminate fisicamente e le segnalazioni storiche create dall'utente vengono dissociate (`author_user_id = NULL`), mantenendone il valore informativo per la sicurezza stradale collettiva.
   - Il cookie di sessione `auth_token` viene revocato e cancellato con `Max-Age=0`.
 
 ---
@@ -417,6 +417,7 @@ Quando un record `users` viene eliminato (`DELETE /api/user/account`):
    - `deleted_at = CURRENT_TIMESTAMP`
 3. Le NoGoZone personali (`user_id = <id>`) vengono eliminate fisicamente.
 4. Le segnalazioni create dall'utente mantengono la propria validità urbanistica ma l'identità dell'autore viene dissociata impostando `author_user_id = NULL`.
+5. I record di `privacy_consent_audit_logs` dell'utente non vengono eliminati: restano collegati all'identificativo pseudonimizzato e sono conservati per 24 mesi (US-04, `AC-US04-06`).
 
 ---
 
@@ -563,14 +564,14 @@ Quando un record `users` viene eliminato (`DELETE /api/user/account`):
 Di seguito vengono evidenziati i vincoli, le possibili ambiguità e i punti architetturali che richiedono attenzione prima della fase di implementazione:
 
 1. **Rapporto tra `/api/auth/me` e `/api/user/profile`**:
-   - **Ambito**: In `autenticazione` (US-02) è stato definito `/api/auth/me` per l'introspezione rapida di sessione (`userId`, `email`, `nickname`, `role`, `mustChangePassword`). In questa specifica (US-03) è stato introdotto `/api/user/profile` per i dettagli completi (`preferredLanguage`, `authProvider`, date di creazione).
+   - **Ambito**: In `autenticazione` (US-02) è stato definito `/api/auth/me` per l'introspezione rapida di sessione (`id`, `nickname`, `email`, `role`, `status`, `authProvider`). In questa specifica (US-03) è stato introdotto `/api/user/profile` per i dettagli completi (`preferredLanguage`, `authProvider`, date di creazione).
    - **Punto di decisione**: Mantenere i due endpoint distinti (raccomandato per separazione delle responsabilità: auth middleware vs domain profile) oppure unificare la risposta di `/api/auth/me` includendo `preferredLanguage` e `authProvider`?
    - **Impatto**: Se unificati, si evita duplicazione di chiamate al bootstrap dell'app frontend.
 
 2. **Autenticazione nella conferma cambio email (`confirm-change`)**:
    - **Ambito**: Quando l'utente apre il link di verifica dal client email, potrebbe trovarsi su un dispositivo o browser diverso da quello in cui ha effettuato la richiesta (es. apre da smartphone un link generato su desktop).
    - **Punto di decisione**: L'endpoint `POST /api/user/email/confirm-change` deve richiedere il cookie di sessione autenticato o basarsi unicamente sul possesso del token crittografico SHA-256 monouso?
-   - **Raccomandazione adottata**: Non richiedere la sessione autenticata per la conferma via token (esattamente come la verifica in registrazione US-01), per non creare barriere e fallimenti cross-device. Se l'utente era autenticato con la vecchia email sul browser, alla prima richiesta successiva il token JWT riporterà ancora la vecchia email nel claim fino al rinnovo, oppure l'endpoint può impostare un cookie aggiornato se invocato nello stesso contesto browser.
+   - **Raccomandazione adottata**: Non richiedere la sessione autenticata per la conferma via token (esattamente come la verifica in registrazione US-01), per non creare barriere e fallimenti cross-device. Il JWT non contiene l'email (claim: `sub`, `role`, `status`, `tokenVersion`, `scope`): la sessione esistente resta valida e `/api/auth/me` e `/api/user/profile` leggono la nuova email dal database, quindi non occorre riemettere il cookie.
 
 3. **Collisione email concorrente post-emissione token**:
    - **Ambito**: Tra il momento in cui l'utente riceve il link e il momento del clic (finestra fino a 24 ore), un nuovo utente potrebbe registrarsi con quell'indirizzo o un altro utente potrebbe richiederlo.

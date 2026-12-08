@@ -31,7 +31,7 @@ I seguenti test unitari e di integrazione devono essere creati ed eseguiti prima
 | **T14** | `tests/integration/user/getPrivacyConsentsHistory.test.js` | `AC-US04-06` | **Consultazione audit trail GDPR Art. 15 (Scenario 10)**: `GET /api/user/privacy-consents/history` restituisce l'elenco cronologico paginato delle variazioni archiviate con `consentType`, `oldValue`, `newValue`, `changedAt` e `total`. |
 | **T15** | `tests/integration/user/getPrivacyConsentsHistory.test.js` | `AC-US04-06` | **Protezione endpoint storico consensi**: invocazione di `GET /api/user/privacy-consents/history` senza sessione risponde `401 Unauthorized`; invocazione da parte di un `operator` risponde `403 Forbidden`. |
 | **T16** | `tests/integration/user/privacySecurity.test.js` | `AC-US04-01`, `AC-US04-02`, `RNF13` | **Isolamento IDOR e protezione multi-tenant (Scenario 11)**: verifica che tentativi di iniettare identificativi utente tramite query string o header HTTP vengano ignorati; le operazioni operano esclusivamente sull'`userId` estratto dal cookie crittografato della sessione. |
-| **T17** | `tests/integration/analytics/analyticsExclusion.test.js` | `AC-US04-05`, `RF9` | **Esclusione end-to-end dalle analisi comunali (Scenario 8)**: verifica che a seguito di `consentAggregateAnalytics = false`, gli itinerari e le metriche generati dall'utente non compaiano nelle viste o nei job analitici aggregati per il Comune. |
+| **T17** | `tests/integration/analytics/analyticsExclusion.test.js` | `AC-US04-05`, `RF9` | **Esclusione end-to-end dalle analisi comunali (Scenario 8)**: verifica che a seguito di `consentAggregateAnalytics = false`, gli itinerari e le metriche generati dall'utente non compaiano nelle viste o nei job analitici aggregati per il Comune. La pipeline analitica reale (RF9) è introdotta da US-21 (Sprint 6): in Sprint 1 il test usa uno schema stub creato nell'helper di test e verifica `analyticsExclusionService` (filtro su `consent_aggregate_analytics`); l'integrazione con la pipeline reale è verificata in US-21. |
 
 ---
 
@@ -42,7 +42,7 @@ I seguenti test unitari e di integrazione devono essere creati ed eseguiti prima
 - [ ] **Task 1.1**: Creare lo script di migrazione `src/db/migrations/004_privacy_consents_and_audit.sql`:
   - `CREATE TABLE user_privacy_consents (user_id UUID PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE, consent_gps BOOLEAN NOT NULL DEFAULT FALSE, consent_aggregate_analytics BOOLEAN NOT NULL DEFAULT FALSE, created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP, updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP)`
   - Indice `CREATE INDEX IF NOT EXISTS idx_privacy_consents_user ON user_privacy_consents (user_id)`
-  - `CREATE TABLE privacy_consent_audit_logs (id UUID PRIMARY KEY DEFAULT gen_random_uuid(), user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE, consent_type VARCHAR(50) NOT NULL, old_value BOOLEAN NULL, new_value BOOLEAN NOT NULL, ip_hash VARCHAR(64) NULL, user_agent VARCHAR(255) NULL, changed_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP, CONSTRAINT chk_consent_type CHECK (consent_type IN ('gps', 'aggregate_analytics')))`
+  - `CREATE TABLE privacy_consent_audit_logs (id UUID PRIMARY KEY DEFAULT gen_random_uuid(), user_id UUID NULL REFERENCES users(id) ON DELETE SET NULL, consent_type VARCHAR(50) NOT NULL, old_value BOOLEAN NULL, new_value BOOLEAN NOT NULL, ip_hash VARCHAR(64) NULL, user_agent VARCHAR(255) NULL, changed_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP, CONSTRAINT chk_consent_type CHECK (consent_type IN ('gps', 'aggregate_analytics')))`
   - Indici `idx_privacy_audit_user` su `(user_id, changed_at DESC)` e `idx_privacy_audit_type` su `(consent_type, changed_at DESC)`
   - Funzione trigger `initialize_citizen_privacy_consents()` per inserire automaticamente i consensi predefiniti (`FALSE`, `FALSE`) e le registrazioni di audit iniziali alla registrazione di utenti con ruolo `citizen`
   - Trigger `trg_users_init_privacy` su `AFTER INSERT ON users`
@@ -60,7 +60,7 @@ I seguenti test unitari e di integrazione devono essere creati ed eseguiti prima
 - [ ] **Task 2.6**: Creare `tests/integration/user/updatePrivacyConsents.test.js` (T09, T10, T11, T12, T13).
 - [ ] **Task 2.7**: Creare `tests/integration/user/getPrivacyConsentsHistory.test.js` (T14, T15).
 - [ ] **Task 2.8**: Creare `tests/integration/user/privacySecurity.test.js` (T16).
-- [ ] **Task 2.9**: Creare `tests/integration/analytics/analyticsExclusion.test.js` (T17).
+- [ ] **Task 2.9**: Creare `tests/integration/analytics/analyticsExclusion.test.js` (T17), con tabelle stub definite solo nell'helper di test (`tests/helpers/analyticsStubs.js`).
 
 ---
 

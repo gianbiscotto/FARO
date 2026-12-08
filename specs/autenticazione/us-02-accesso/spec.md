@@ -16,17 +16,18 @@
 
 ## 2. Criteri di Accettazione Dettagliati (AC-US02)
 
-- **`AC-US02-01` (Login con credenziali locali valide)**: Un cittadino o un operatore con credenziali corrette (email e password) e stato `active` riceve un codice di risposta `200 OK`. Il server imposta un cookie di sessione protetto HTTP-only (`auth_token`) contenente un JWT firmato con claims minimi (`userId`, `role`, `status`).
+- **`AC-US02-01` (Login con credenziali locali valide)**: Un cittadino o un operatore con credenziali corrette (email e password) e stato `active` riceve un codice di risposta `200 OK`. Il server imposta un cookie di sessione protetto HTTP-only (`auth_token`) contenente un JWT firmato con claims minimi (`sub` — identificativo utente —, `role`, `status`, `tokenVersion`, `scope`; vedi §4.2).
 - **`AC-US02-02` (Blocco account non verificati)**: Se le credenziali corrispondono a un account in stato `pending_verification`, il sistema nega l'autenticazione con stato `403 Forbidden` e codice errore `ACCOUNT_NOT_VERIFIED`, fornendo indicazione all'utente di completare la verifica dell'indirizzo email prima di accedere.
 - **`AC-US02-03` (Gestione credenziali non valide e anti-enumerazione)**: In caso di email non presente a sistema o password errata, il sistema risponde uniformemente con `401 Unauthorized` e codice errore generico `INVALID_CREDENTIALS`, impiegando un tempo di elaborazione costante (mitigazione timing attacks) e senza rivelare se l'indirizzo email sia registrato o meno.
 - **`AC-US02-04` (Primo accesso Operatore e cambio password obbligatorio)**: Un operatore comunale provisionato amministrativamente con flag `must_change_password = true` riceve al login una risposta `200 OK` con payload indicante `mustChangePassword: true` e un token di sessione provvisorio a raggio limitato (`scope: "password_change"`). Al client è precluso l'accesso a qualsiasi risorsa protetta fintanto che la password non viene aggiornata.
-- **`AC-US02-05` (Aggiornamento password temporanea operatore)**: L'endpoint dedicato al cambio password accetta la nuova password, verifica che soddisfi i requisiti di sicurezza (minimo 8 caratteri, maiuscola, numero, carattere speciale) e che sia diversa da quella temporanea. All'esito positivo, aggiorna `password_hash`, imposta `must_change_password = false`, incrementa `token_version` ed emette il cookie di sessione definitivo con ruolo `operator`.
-- **`AC-US02-06` (Accesso federato tramite Google SSO)**: Un cittadino già registrato tramite Google o con account locale precedentemente associato può autenticarsi completando il flusso OAuth 2.0 Code Flow. La callback imposta il cookie di sessione HTTP-only `auth_token` e reindirizza alla schermata applicativa principale.
+- **`AC-US02-05` (Aggiornamento password temporanea operatore)**: L'endpoint dedicato al cambio password accetta la nuova password, verifica che soddisfi i requisiti di sicurezza (minimo 8 caratteri, almeno una maiuscola, una minuscola, un numero e un carattere speciale, come da policy di US-01) e che sia diversa da quella temporanea. All'esito positivo, aggiorna `password_hash`, imposta `must_change_password = false`, incrementa `token_version` ed emette il cookie di sessione definitivo con ruolo `operator`.
+- **`AC-US02-06` (Accesso federato tramite Google SSO)**: Un cittadino già registrato tramite Google o con account locale precedentemente associato può autenticarsi completando il flusso OAuth 2.0 Code Flow. La callback imposta il cookie di sessione HTTP-only `auth_token` e reindirizza alla schermata applicativa principale. Se l'email appartiene a un account con ruolo `operator`, l'accesso Google è rifiutato (`operator_sso_not_allowed`) e non viene emessa alcuna sessione (Scenario 7).
 - **`AC-US02-07` (Verifica sessione e controllo accessi basato su ruoli)**: L'endpoint di introspezione sessione `GET /api/auth/me` e i middleware di autorizzazione estraggono e validano il JWT dal cookie:
   - Se il token è assente, scaduto o non valido: risponde `401 Unauthorized`.
   - Se il ruolo dell'utente non soddisfa i privilegi richiesti dalla route (es. cittadino che tenta di accedere a endpoint operatore): risponde `403 Forbidden` (`FORBIDDEN_INSUFFICIENT_PERMISSIONS`).
   - Se `must_change_password` è attivo e l'utente invoca route diverse da cambio password: risponde `403 Forbidden` (`PASSWORD_CHANGE_REQUIRED`).
 - **`AC-US02-08` (Logout e invalidazione sessione)**: L'invocazione dell'endpoint di logout invalida la sessione lato client eliminando il cookie `auth_token` (impostando `Max-Age=0` ed `Expires` nel passato) e incrementa la versione del token a database (`token_version`) per revocare immediatamente qualsiasi copia del JWT ancora in circolazione.
+- **`AC-US02-09` (Protezione da attacchi brute-force: rate limiting sul login)**: Dopo 5 tentativi di login falliti dallo stesso IP/email in 15 minuti, il tentativo successivo riceve `429 Too Many Requests` con codice `RATE_LIMIT_EXCEEDED` e il tempo di attesa residuo, senza interrogare il database. La protezione è affidata al rate limiting (con ritardo crescente), senza blocco permanente dell'account a database (`RNF13`).
 
 ---
 
@@ -162,7 +163,7 @@ Consente l'aggiornamento della password temporanea al primo accesso per gli oper
         "code": "VALIDATION_ERROR",
         "message": "La nuova password non rispetta i requisiti di sicurezza o coincide con quella attuale.",
         "details": [
-          { "field": "newPassword", "message": "La password deve contenere almeno 8 caratteri, una maiuscola, un numero e un simbolo speciale." }
+          { "field": "newPassword", "message": "La password deve contenere almeno 8 caratteri, una maiuscola, una minuscola, un numero e un simbolo speciale." }
         ]
       }
     }
@@ -264,7 +265,7 @@ Gli endpoint definiti in US-01 (`/api/auth/google` e `/api/auth/google/callback`
 
 ## 4. Modifiche al Modello Dati (PostgreSQL 16+)
 
-La tabella `users` introdotta in `US-01` fornisce la struttura di base. Per supportare in modo robusto i requisiti di `US-02` (revoca token stateless, blocco brute-force e audit di accesso), sono introdotte le seguenti estensioni e vincoli al modello dati.
+La tabella `users` introdotta in `US-01` fornisce la struttura di base. Per supportare in modo robusto i requisiti di `US-02` (revoca token stateless, contatore dei tentativi falliti e audit di accesso; la protezione brute-force è affidata al rate limiting, senza lockout dell'account), sono introdotte le seguenti estensioni e vincoli al modello dati.
 
 ### 4.1. DDL Migrazione per US-02 (`002_add_auth_login_fields.sql`)
 
@@ -273,7 +274,6 @@ La tabella `users` introdotta in `US-01` fornisce la struttura di base. Per supp
 ALTER TABLE users
     ADD COLUMN IF NOT EXISTS token_version INT NOT NULL DEFAULT 1,
     ADD COLUMN IF NOT EXISTS failed_login_attempts INT NOT NULL DEFAULT 0,
-    ADD COLUMN IF NOT EXISTS locked_until TIMESTAMP WITH TIME ZONE NULL,
     ADD COLUMN IF NOT EXISTS last_login_at TIMESTAMP WITH TIME ZONE NULL,
     ADD COLUMN IF NOT EXISTS password_changed_at TIMESTAMP WITH TIME ZONE NULL;
 
@@ -285,7 +285,7 @@ CREATE TABLE IF NOT EXISTS auth_audit_logs (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     user_id UUID NULL REFERENCES users(id) ON DELETE SET NULL,
     email VARCHAR(255) NOT NULL,
-    event_type VARCHAR(50) NOT NULL, -- 'LOGIN_SUCCESS', 'LOGIN_FAILED', 'LOGOUT', 'PASSWORD_CHANGED', 'ACCOUNT_LOCKED'
+    event_type VARCHAR(50) NOT NULL, -- 'LOGIN_SUCCESS', 'LOGIN_FAILED', 'LOGOUT', 'PASSWORD_CHANGED'
     ip_address VARCHAR(45) NOT NULL,
     user_agent TEXT NULL,
     created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
@@ -446,7 +446,7 @@ Ciascuno scenario è collegato ai criteri di accettazione specifici di `US-02` (
 ---
 
 ### Scenario 11: Protezione da attacchi brute-force e rate limiting sul login
-- **Riferimento AC**: `AC-US02-01`, `AC-US02-03` (Collegato a: `AC-US01-01`, `RNF13`)
+- **Riferimento AC**: `AC-US02-09`, `AC-US02-03` (Collegato a: `AC-US01-01`, `RNF13`)
 - **Given** un client che esegue 5 tentativi consecutivi di login con credenziali errate dal medesimo IP entro 15 minuti
 - **When** invia il 6° tentativo di login
 - **Then** il middleware di rate limiting intercetta la richiesta prima della query al database
@@ -459,7 +459,7 @@ Ciascuno scenario è collegato ai criteri di accettazione specifici di `US-02` (
 
 Prima di procedere con l'implementazione del codice e della suite di test per US-02, il team deve dirimere le seguenti ambiguità e potenziali conflitti normativi tra requisiti:
 
-### 1. Conflitto RF2 vs Sicurezza del Ruolo Operatore (Google SSO per Operatori)
+### 1. Conflitto RF2 vs Sicurezza del Ruolo Operatore (Google SSO per Operatori) — *decisione adottata: Opzione A*
 - **Contesto**: Il requisito funzionale `RF2` afferma testualmente: *"cittadini e operatori si autenticano con email e password o account esterno (Google)"*. Al contrario, le specifiche di sicurezza D1 e `intent.md` prescrivono che gli operatori comunali vengano censiti esclusivamente tramite script di provisioning CLI (`npm run db:provision:operator`) con password temporanea e cambio obbligatorio (`AC-EPIC-AUTH-05`).
 - **Problema**: Se un operatore comunale potesse accedere liberamente tramite Google SSO con la propria email `@comune.trento.it`, si aggirerebbe il controllo della password temporanea e non vi sarebbe garanzia di gestione delle credenziali istituzionali secondo gli standard di sicurezza del Comune. Inoltre, Google OAuth standard non garantisce domini vincolati a meno di non integrare Google Workspace for Education/Government con restrizione di dominio.
 - **Decisione richiesta**:
@@ -483,7 +483,7 @@ Prima di procedere con l'implementazione del codice e della suite di test per US
 
 ---
 
-### 4. Rate Limiting su IP vs Blocco Utente (Account Lockout) per Prevenire DoS
+### 4. Rate Limiting su IP vs Blocco Utente (Account Lockout) per Prevenire DoS — *decisione adottata: solo rate limiting, nessun lockout a database*
 - **Contesto**: La protezione brute-force richiesta da RNF13 può essere applicata a livello di indirizzo IP sorgente oppure bloccando l'account per N tentativi falliti consecutivi (`failed_login_attempts >= 5`).
 - **Problema**: Il blocco dell'account a database apre a potenziali attacchi di tipo *Denial of Service (DoS)* verso utenti legittimi (un attaccante potrebbe bloccare deliberatamente l'account di un cittadino o di un operatore inserendo 5 password errate).
 - **Decisione proposta**: Applicare il rate limiting primario tramite middleware Express (`express-rate-limit`) aggregando per combinazione di `IP` e `email` (max 5 fallimenti in 15 minuti), restituendo `429 Too Many Requests` senza bloccare definitivamente l'account a database per IP differenti, garantendo al contempo mitigazione distribuita con incremento esponenziale del ritardo di risposta (exponential backoff).

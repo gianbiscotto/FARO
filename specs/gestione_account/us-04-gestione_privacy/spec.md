@@ -40,7 +40,7 @@
   - L'utente è informato chiaramente sul valore civico del dato statistico (analisi della sicurezza dei percorsi) e sulla sua natura rigorosamente anonimizzata, senza che la mancata autorizzazione precluda l'uso ordinario dell'app.
 
 - **`AC-US04-06` (Audit trail GDPR Art. 7 e segregazione dei ruoli)**:
-  - Ogni variazione di stato di ciascun consenso viene memorizzata in modo permanente in una tabella di audit (`privacy_consent_audit_logs`) con indicazione dell'identificativo utente, tipo di consenso, vecchio e nuovo valore, timestamp e metadati di connessione pseudonimizzati.
+  - Ogni variazione di stato di ciascun consenso viene memorizzata in modo permanente in una tabella di audit (`privacy_consent_audit_logs`) con indicazione dell'identificativo utente, tipo di consenso, vecchio e nuovo valore, timestamp e metadati di connessione pseudonimizzati. Alla cancellazione dell'account (US-03) i record di audit non sono eliminati: restano conservati in forma dissociata per 24 mesi (vedi §6, punto 4).
   - L'accesso e la gestione dei consensi è strettamente circoscritta all'utente titolare della sessione (divieto di IDOR); gli operatori comunali (`operator`) non possono gestire consensi cittadini né possiedono preferenze di geolocalizzazione per il loro ruolo (`403 Forbidden`).
 
 ---
@@ -220,7 +220,7 @@ Traccia immutabilmente ogni transizione di stato dei consensi per comprovare la 
 ```sql
 CREATE TABLE IF NOT EXISTS privacy_consent_audit_logs (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    user_id UUID NULL REFERENCES users(id) ON DELETE SET NULL, -- audit conservato in forma dissociata (vedi §6, punto 4)
     consent_type VARCHAR(50) NOT NULL, -- 'gps' oppure 'aggregate_analytics'
     old_value BOOLEAN NULL,            -- NULL al momento dell'inizializzazione del profilo
     new_value BOOLEAN NOT NULL,
@@ -409,11 +409,11 @@ Di seguito vengono evidenziati i vincoli, le possibili ambiguità e i punti arch
 
 2. **Politica di Opt-In vs Privacy by Default alla Registrazione (GDPR Art. 25 & Art. 7)**:
    - **Contesto**: Ai sensi dell'Art. 25 GDPR (Privacy by Default), i consensi a trattamenti accessori non indispensabili al contratto base non possono essere attivi per impostazione predefinita né pre-selezionati.
-   - **Punto di decisione**: Durante la registrazione utente (`US-01` per account locali e `US-02` per Google SSO), i toggle dei consensi privacy devono comparire come opzioni non spuntate nel form, oppure l'account viene creato con consensi disattivati (`false`, `false`) e l'applicazione propone un modale informativo contestuale al primo avvio della navigazione?
+   - **Punto di decisione**: Durante la registrazione utente (`US-01`, sia per account locali sia per Google SSO), i toggle dei consensi privacy devono comparire come opzioni non spuntate nel form, oppure l'account viene creato con consensi disattivati (`false`, `false`) e l'applicazione propone un modale informativo contestuale al primo avvio della navigazione?
    - **Raccomandazione Adottata**: 
-     - L'account nasce a database con `consent_gps = FALSE` e `consent_aggregate_analytics = FALSE`.
-     - In fase di registrazione locale (`US-01`), il form mostra i toggle con testo chiaro e informativo, entrambi deselezionati (opt-in esplicito). Se l'utente li spunta, vengono salvati; altrimenti restano `false`.
-     - Per gli utenti che si registrano tramite Google SSO (dove non c'è un form di compilazione iniziale), al primo accesso viene mostrato un banner/card non invasiva per configurare le preferenze di geolocalizzazione prima di avviare il primo percorso.
+     - L'account nasce a database con `consent_gps = FALSE` e `consent_aggregate_analytics = FALSE` (trigger `trg_users_init_privacy`), sia per la registrazione locale sia per Google SSO.
+     - Il form di registrazione di `US-01` non contiene toggle di consenso (nessuna modifica al payload di `POST /api/auth/register`).
+     - Al primo accesso di ogni cittadino, indipendentemente dal metodo di registrazione, il frontend mostra un banner/card non invasivo per configurare le preferenze di geolocalizzazione e di condivisione dei dati aggregati prima di avviare il primo percorso.
 
 3. **Efficacia della Revoca per Dati Aggregati (`consent_aggregate_analytics`) sui Dataset Storici**:
    - **Contesto**: Il requisito `RF9` impone l'aggregazione anonima dei dati di transito e dei problemi urbani per la pianificazione comunale. Il requisito `RNF5` vieta la ricostruzione dei percorsi individuali.
@@ -423,7 +423,7 @@ Di seguito vengono evidenziati i vincoli, le possibili ambiguità e i punti arch
 4. **Diritto all'Oblio (`DELETE /api/user/account`) vs Dimostrabilità del Consenso (GDPR Art. 7(1))**:
    - **Contesto**: Quando un cittadino elimina il proprio account (`US-03`, `DELETE /api/user/account`), il Diritto all'Oblio (GDPR Art. 17) richiede la distruzione dei dati personali. Tuttavia, l'Art. 7(1) impone al titolare di poter dimostrare la liceità del trattamento effettuato durante la vita dell'account in caso di controlli dell'autorità garante.
    - **Punto di decisione**: I record nella tabella `privacy_consent_audit_logs` devono essere eliminati a cascata (`ON DELETE CASCADE`) oppure conservati in forma dissociata/anonima?
-   - **Raccomandazione Adottata**: I record di audit vengono conservati per un periodo conforme ai termini di prescrizione legale (es. 24 mesi) dissociando l'utente: la chiave esterna su `users(id)` viene valorizzata a `NULL` (o collegata a un identificativo fittizio irreversibile) e l'`ip_hash` preserva la conformità senza rivelare l'identità della persona fisica. Se il team opta per una minimizzazione assoluta, la cancellazione in cascata `ON DELETE CASCADE` su `users(id)` è la soluzione più semplice e pulita da implementare in prima battuta.
+   - **Raccomandazione Adottata**: I record di audit vengono conservati per un periodo conforme ai termini di prescrizione legale (es. 24 mesi) dissociando l'utente: la chiave esterna su `users(id)` viene valorizzata a `NULL` (o collegata a un identificativo fittizio irreversibile) e l'`ip_hash` preserva la conformità senza rivelare l'identità della persona fisica. **Decisione adottata: conservazione dissociata** (`user_id` nullable, `ON DELETE SET NULL`); DDL (§4.2) e plan sono allineati. Poiché la cancellazione di US-03 è logica (la riga `users` resta, pseudonimizzata), i record restano collegati a un identificativo non re-identificabile. Alternativa scartata: `ON DELETE CASCADE`, che eliminerebbe la prova del consenso (Art. 7(1)).
 
 5. **Trattamento degli Utenti Non Registrati (Ospiti)**:
    - **Contesto**: I requisiti `RF1`, `RF6` e `RF11` consentono l'uso della navigazione e della consultazione anche agli utenti non registrati.

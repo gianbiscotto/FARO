@@ -5,7 +5,7 @@ Fornire un sistema di autenticazione sicuro, affidabile e conforme alla privacy 
 
 L'epica è considerata **completa** quando:
 - Un cittadino può registrarsi tramite email/password (con verifica dell'indirizzo via link/token temporaneo) oppure tramite Google SSO (OAuth 2.0 Authorization Code Flow).
-- Un utente registrato (cittadino o operatore comunale) può autenticarsi in modo sicuro tramite email e password o account Google, ricevendo una sessione autenticata via cookie HTTP-only protetto.
+- Un utente registrato può autenticarsi in modo sicuro, ricevendo una sessione autenticata via cookie HTTP-only protetto: i cittadini tramite email e password o account Google, gli operatori comunali esclusivamente tramite email e password (il Google SSO è riservato al ruolo `citizen`).
 - Un operatore comunale (pre-creato via script di provisioning amministrativo CLI) può completare il primo accesso con password temporanea ed effettuare l'aggiornamento obbligatorio della password prima di accedere alle funzioni riservate.
 - Viene garantito il corretto controllo degli accessi e l'isolamento dei ruoli, impedendo l'accesso alle funzionalità protette agli utenti non autenticati o non verificati.
 
@@ -47,8 +47,8 @@ L'epica è considerata **completa** quando:
 
 ### In Scope
 1. **Registrazione Cittadino (Email/Password)**:
-   - Form di registrazione con nome/nickname, email e password.
-   - Validazione robustezza password (minimo 8 caratteri, almeno una maiuscola, un numero e un carattere speciale) e formato email.
+   - Form di registrazione con nickname, email e password. Il nickname è l'identificativo pubblico dell'utente (mostrato accanto ai messaggi nei gruppi Tandem e nella sezione profilo): per questo è univoco.
+   - Validazione robustezza password (minimo 8 caratteri, almeno una maiuscola, una minuscola, un numero e un carattere speciale tra `!@#$%^&*()_+-=[]{}|;:,.<>?`) e formato email.
    - Verifica di unicità dell'indirizzo email e del nickname.
    - Creazione dell'account in stato `pending_verification`.
    - Generazione di un token temporaneo crittografico (durata limitata, es. 24 ore) e invio link di conferma email.
@@ -57,7 +57,7 @@ L'epica è considerata **completa** quando:
    - Redirect dell'utente alla pagina di consenso Google.
    - Ricezione dell'authorization code su callback backend sicura.
    - Scambio dell'authorization code con token e recupero del profilo verificato (sub Google, email verificata, nome).
-   - Provisioning automatico dell'account (stato `active`, email verificata) se non già presente, o login diretto se già registrato.
+   - Provisioning automatico dell'account (stato `active`, email verificata) se non già presente, o login diretto se già registrato. Se l'email è già associata a un account locale di un cittadino (`pending_verification` o `active`), il `google_id` viene collegato all'account esistente: se è `active` mantiene `auth_provider = 'local'`; se è `pending_verification` viene promosso ad `active` e le credenziali locali non verificate sono scartate (`password_hash` azzerato, `auth_provider = 'google'`) per impedire il pre-hijacking; per gli account `operator` l'accesso Google è rifiutato.
 3. **Login Credenziali (Email/Password)**:
    - Autenticazione di cittadini e operatori.
    - Blocco degli account non verificati con invito a confermare l'email.
@@ -67,17 +67,18 @@ L'epica è considerata **completa** quando:
 4. **Gestione Sessione e Token**:
    - Emissione di JWT (JSON Web Token) firmato con segreto robusto (`JWT_SECRET`).
    - Memorizzazione del token all'interno di cookie `httpOnly`, `Secure` (in prod) e `SameSite=Strict`.
-   - Payload del token contenente: `userId`, `role` (`citizen` | `operator`), `status`.
+   - Payload del token contenente: `sub` (identificativo utente), `role` (`citizen` | `operator`), `status`, `tokenVersion` e `scope` (`full_access` | `password_change`).
 5. **Logout e Revoca Sessione**:
-   - Cancellazione del cookie di sessione al logout.
+   - Cancellazione del cookie di sessione al logout e incremento di `token_version` a database per revocare i JWT ancora in circolazione.
 6. **Provisioning Operatori Comunali (CLI)**:
-   - Script Node.js dedicato (`npm run db:provision:operator`) per generare utenze operatore con flag `must_change_password=true` e password temporanea randomica.
+   - Script Node.js dedicato (`npm run db:provision:operator`) per generare utenze operatore con flag `must_change_password=true` e password temporanea randomica. Il comando richiede `--email` e `--nickname`; il nickname segue le regole di US-01 (3–30 caratteri `[a-zA-Z0-9_-]`, univoco case-insensitive).
 
 ### Out of Scope (rimandato ad altre epiche)
-- Modifica dei dati anagrafici del profilo e gestione consensi privacy GDPR (`gestione-account` — US-03, US-04).
+- Modifica dei dati anagrafici del profilo e gestione consensi privacy GDPR (`gestione_account` — US-03, US-04).
 - Flusso completo di "Password dimenticata" / Password recovery self-service via email (da gestire in backlog successivo o estensione).
 - Autenticazione multi-fattore (MFA/2FA) hardware o TOTP (non richiesta nel D1 per il MVP).
 - Registrazione pubblica per il ruolo Operatore (vietata da requisiti: gli operatori sono solo provisionati via CLI/amministratore).
+- Google SSO per gli operatori comunali (riservato ai cittadini; vedi `us-02-accesso/spec.md` §6, punto 1).
 
 ---
 
@@ -94,9 +95,9 @@ L'epica è considerata **completa** quando:
 3. **Sicurezza della Sessione**:
    - Cookie HTTP-Only per azzerare il rischio di esfiltrazione del token via XSS.
    - Flag `SameSite=Strict` per prevenire attacchi CSRF su endpoint autenticati.
-   - Durata del JWT limitata (es. 24 ore o 7 giorni a seconda della configurazione).
+   - Durata del JWT: 24 ore (30 minuti per il token con `scope = password_change` del primo accesso operatore).
 4. **Rate Limiting**:
-   - Protezione su `/api/auth/login` e `/api/auth/register` (es. max 5 tentativi falliti consecutivi per IP/email in un intervallo di 15 minuti).
+   - Protezione su `/api/auth/login` (max 5 tentativi falliti per IP/email in 15 minuti), `/api/auth/register` (max 5 richieste per IP in 15 minuti) e `/api/auth/resend-verification` (max 3 richieste per email/IP in 15 minuti). Nessun blocco dell'account a database (niente lockout).
 
 ---
 
@@ -141,7 +142,7 @@ L'epica è considerata **completa** quando:
 
 - [ ] **AC-EPIC-AUTH-01 (Registrazione Cittadino)**: Un utente può registrarsi inserendo nickname unico, email unica e password valida. Il sistema invia una email contenente un link con token di verifica temporaneo; l'account non può autenticarsi finché il link non viene visitato con successo.
 - [ ] **AC-EPIC-AUTH-02 (Conferma Email)**: Cliccando sul link di verifica valido entro il periodo di validità, lo stato dell'utente passa ad `active`. Se il token è scaduto o manomesso, viene mostrato un messaggio di errore chiaro e la possibilità di richiedere un nuovo invio.
-- [ ] **AC-EPIC-AUTH-03 (Google SSO OAuth2 Code Flow)**: Un utente può autenticarsi tramite Google. Se è la prima volta, viene creato un profilo cittadino verificato; se esiste già, viene effettuato l'accesso diretto impostando la sessione tramite cookie HTTP-only.
+- [ ] **AC-EPIC-AUTH-03 (Google SSO OAuth2 Code Flow)**: Un cittadino può autenticarsi tramite Google. Se è la prima volta, viene creato un profilo cittadino verificato; se esiste già, viene effettuato l'accesso diretto impostando la sessione tramite cookie HTTP-only. Se l'email corrisponde a un account con ruolo `operator`, l'accesso Google è rifiutato (`operator_sso_not_allowed`) e non viene emessa alcuna sessione.
 - [ ] **AC-EPIC-AUTH-04 (Autenticazione Ruoli)**: Cittadini e Operatori possono effettuare il login con email e password corrette. Tentativi con credenziali errate restituiscono un messaggio generico d'errore.
 - [ ] **AC-EPIC-AUTH-05 (Primo Accesso Operatore)**: Gli operatori provisionati da CLI con password temporanea vengono intercettati al login e obbligati a impostare una nuova password conforme ai requisiti di sicurezza prima di poter accedere a qualsiasi dashboard o API di moderazione.
 - [ ] **AC-EPIC-AUTH-06 (Isolamento Ruoli e Sicurezza)**: Le route protette verificano la presenza e validità del JWT nel cookie httpOnly e il ruolo dell'utente (`citizen` vs `operator`). Richieste non autorizzate rispondono con `401 Unauthorized` o `403 Forbidden`.

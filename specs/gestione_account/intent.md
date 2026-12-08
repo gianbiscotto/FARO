@@ -10,7 +10,7 @@ L'epica è considerata **completa** quando:
   1. Utilizzo della posizione GPS in tempo reale (necessario per navigazione dinamica, ricalcolo e avvisi di prossimità);
   2. Condivisione dei dati di spostamento in forma aggregata e anonimizzata per le finalità statistiche e pianificatorie del Comune di Trento (RF9).
 - Il sistema reagisce coerentemente alla revoca o al rifiuto dei permessi, disattivando in sicurezza le funzioni che richiedono la geolocalizzazione live senza bloccare le funzionalità di consultazione o navigazione con partenza manuale.
-- Un utente può esercitare il diritto all'oblio (GDPR Art. 17) richiedendo la cancellazione del proprio account tramite procedura protetta (conferma credenziali), ottenendo la cancellazione logica/anonimizzazione irreversibile dei propri dati personali e la dissociazione dei contributi storici (segnalazioni) per tutelare l'interesse pubblico della sicurezza urbana.
+- Un cittadino può esercitare il diritto all'oblio (GDPR Art. 17) richiedendo la cancellazione del proprio account tramite procedura protetta (password per gli account locali, conferma testuale `ELIMINA` per gli account Google; non consentita agli operatori), ottenendo la cancellazione logica/anonimizzazione irreversibile dei propri dati personali e la dissociazione dei contributi storici (segnalazioni) per tutelare l'interesse pubblico della sicurezza urbana.
 
 ---
 
@@ -61,15 +61,15 @@ L'epica è considerata **completa** quando:
    - Mantenimento dell'indirizzo email originario come attivo fino alla conferma del nuovo indirizzo via link.
    - Attivazione della nuova email solo all'atto della validazione del token.
 4. **Gestione Granulare dei Consensi Privacy (`US-04`)**:
-   - Consultazione dello stato corrente dei consensi memorizzati a database con timestamp di aggiornamento.
+   - Consultazione dello stato corrente dei consensi memorizzati a database con timestamp di aggiornamento. Alla registrazione entrambi i consensi sono `FALSE` (privacy by default); al primo accesso il frontend mostra un banner per configurarli.
    - **Consenso GPS (`consent_gps`)**: Autorizzazione all'acquisizione e monitoraggio della posizione per navigazione live, ricalcolo tragitto e avvisi sulle segnalazioni in prossimità.
    - **Consenso Dati Aggregati Comunali (`consent_aggregate_analytics`)**: Autorizzazione all'inclusione dei dati di percorrenza e utilizzo in dataset aggregati e rigorosamente anonimi a supporto delle analisi comunali (`RF9`).
    - Meccanismo di revoca istantanea: possibilità di revocare ciascun consenso in qualsiasi momento con impatto immediato sui servizi di backend e frontend.
    - Comportamento degradato trasparente: se `consent_gps` è disattivato o negato dal browser, l'applicazione informa chiaramente l'utente e permette la navigazione statica con punto di partenza inserito manualmente, inibendo il tracking continuo.
 5. **Cancellazione Account e Diritto all'Oblio (GDPR Art. 17)**:
-   - Procedura self-service di eliminazione account protetta da richiesta di conferma password (per utenti locali) o dialogo esplicito di conferma (per utenti Google SSO).
+   - Procedura self-service di eliminazione account protetta da richiesta di conferma password (per utenti locali) o conferma testuale esplicita `confirmationText: "ELIMINA"` (per utenti Google SSO).
    - Soft delete con anonimizzazione: marcatura dell'utente come `deleted`, cancellazione irreversibile di email, password_hash, nickname e associazione Google.
-   - Dissociazione delle segnalazioni pubblicate (`user_id = NULL` o marcatura come "Utente eliminato") per preservare la mappa dei pericoli a tutela della collettività e della sicurezza pubblica.
+   - Dissociazione delle segnalazioni pubblicate (`reports.author_user_id = NULL`) per preservare la mappa dei pericoli a tutela della collettività e della sicurezza pubblica.
    - Invalidazione immediata della sessione attiva (cancellazione cookie di autenticazione).
 
 ### Out of Scope (rimandato ad altre epiche)
@@ -87,10 +87,10 @@ L'epica è considerata **completa** quando:
    - Database PostgreSQL 16+ con accesso diretto tramite driver nativo `pg` e connection pool (`pg.Pool`), secondo il Repository Pattern (nessun ORM).
    - Sessione autenticata tramite cookie HTTP-Only `auth_token` con flag `SameSite=Strict` e `Secure` in ambiente di produzione.
 2. **Integrità e Sicurezza dei Dati**:
-   - Accesso alle API di profilo circoscritto strettamente all'utente proprietario della sessione (estrazione di `userId` dal payload verificato del JWT; nessun parametro `id` accettabile liberamente dal client per prevenire IDOR).
+   - Accesso alle API di profilo circoscritto strettamente all'utente proprietario della sessione (estrazione dell'identificativo utente dal claim `sub` del payload verificato del JWT; nessun parametro `id` accettabile liberamente dal client per prevenire IDOR).
    - Ricerche e vincoli di unicità su nickname ed email gestiti in modalità case-insensitive (`LOWER(email)`, `LOWER(nickname)`).
 3. **GDPR, Consensi e Audit Trail**:
-   - Archiviazione esplicita dei consensi privacy con tracciamento temporale (`updated_at`) e audit trail per comprovare la conformità al GDPR (Art. 7 - Condizioni per il consenso).
+   - Archiviazione esplicita dei consensi privacy con tracciamento temporale (`updated_at`) e audit trail per comprovare la conformità al GDPR (Art. 7 - Condizioni per il consenso), conservato in forma dissociata (24 mesi) anche dopo la cancellazione dell'account.
    - Diritto alla revoca facile quanto la concessione: le modifiche ai toggle di consenso non richiedono passaggi complessi o conferme ingiustificate.
 4. **Resilienza e Feedback Utente**:
    - Rispetto di `RNF12`: tutte le modifiche ai dati o ai consensi restituiscono feedback visivo immediato (< 1s) o spinner di caricamento in caso di latenza.
@@ -174,7 +174,7 @@ L'epica è considerata **completa** quando:
 [ DELETE /api/user/account ]
         ├── Verifica credenziali fallita? ──► Errore 401 Unauthorized
         └── Conferma valida:
-              1. Dissocia segnalazioni storiche (user_id = NULL)
+              1. Dissocia segnalazioni storiche (author_user_id = NULL)
               2. Rimuove NoGoZone personali
               3. Anonimizza anagrafica utente (stato 'deleted')
               4. Cancella cookie di sessione HTTP-only
@@ -185,11 +185,11 @@ L'epica è considerata **completa** quando:
 
 ## 7. Criteri di Accettazione dell'Epica (Definition of Done)
 
-- [ ] **AC-EPIC-ACC-01 (Consultazione Profilo)**: Un utente con sessione attiva può ottenere i dati del proprio account (`nickname`, `email`, `role`, `auth_provider`, `preferred_language`, `created_at`). Tentativi di accesso non autenticati restituiscono `401 Unauthorized`.
+- [ ] **AC-EPIC-ACC-01 (Consultazione Profilo)**: Un utente con sessione attiva può ottenere i dati del proprio account (`nickname`, `email`, `role`, `auth_provider`, `preferred_language`, `created_at`, `updated_at`). Tentativi di accesso non autenticati restituiscono `401 Unauthorized`.
 - [ ] **AC-EPIC-ACC-02 (Modifica Dati Profilo)**: L'utente può aggiornare il proprio nickname e la lingua preferita (`it`, `en`, `de`). Il sistema valida il nickname (lunghezza, caratteri ammessi) e ne verifica l'unicità. La lingua scelta si riflette immediatamente sulla sessione e nell'interfaccia.
 - [ ] **AC-EPIC-ACC-03 (Richiesta e Conferma Cambio Email)**: Un utente registrato localmente può richiedere la modifica dell'email fornendo la password attuale. Il sistema invia un token temporaneo al nuovo indirizzo. La nuova email sostituisce la precedente solo a seguito dell'avvenuta conferma via token entro 24 ore. Per gli utenti Google SSO la modifica email è disabilitata con messaggio esplicito.
 - [ ] **AC-EPIC-ACC-04 (Gestione Consensi Privacy)**: Il cittadino può consultare, concedere e revocare indipendentemente i consensi `consent_gps` e `consent_aggregate_analytics`. Il sistema persiste la scelta a database e aggiorna i permessi in tempo reale.
 - [ ] **AC-EPIC-ACC-05 (Fallback Navigazione su Revoca GPS)**: Quando `consent_gps` è revocato o il permesso di geolocalizzazione del browser viene negato, l'applicazione informa chiaramente l'utente e disattiva la guida in tempo reale, consentendo comunque la pianificazione e consultazione con inserimento manuale del punto di partenza.
 - [ ] **AC-EPIC-ACC-06 (Esclusione Dati dalle Analisi Comunali)**: La revoca del consenso `consent_aggregate_analytics` esclude tassativamente qualsiasi dato di percorso o evento generato dall'utente dai flussi di aggregazione per la dashboard comunale (`RF9`).
-- [ ] **AC-EPIC-ACC-07 (Cancellazione Account e Diritto all'Oblio)**: L'utente può eliminare il proprio account fornendo la password attuale. L'operazione anonimizza i dati personali dell'utente, rimuove le NoGoZone personali, dissocia le segnalazioni storiche preservandole per la sicurezza della comunità, invalida la sessione ed elimina il cookie di autenticazione.
+- [ ] **AC-EPIC-ACC-07 (Cancellazione Account e Diritto all'Oblio)**: Il cittadino può eliminare il proprio account fornendo la password attuale (account locale) o la conferma testuale `ELIMINA` (account Google); per gli operatori l'operazione è negata (`403`). L'operazione anonimizza i dati personali dell'utente, rimuove le NoGoZone personali, dissocia le segnalazioni storiche preservandole per la sicurezza della comunità, invalida la sessione ed elimina il cookie di autenticazione.
 - [ ] **AC-EPIC-ACC-08 (Test Suite e Affidabilità)**: Copertura dei flussi e dei casi limite (IDOR prevention, email già occupata, token cambio email scaduto, revoca consensi, cancellazione account con segnalazioni collegate) tramite test automatici Jest e Supertest su database PostgreSQL dedicato.

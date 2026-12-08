@@ -26,7 +26,7 @@ I seguenti test unitari e di integrazione devono essere creati ed eseguiti prima
 | **T10** | `tests/integration/auth/resendVerification.test.js` | `AC-US01-05` | **Reinoltro link verifica (Scenario 6)**: `POST /api/auth/resend-verification` per account pending invalida i token precedenti non consumati, emette un nuovo token valido 24h, invia email e risponde `200 OK`. Se l'email non esiste o è già attiva, risponde `200 OK` generico per anti-enumerazione. |
 | **T11** | `tests/integration/auth/googleOAuth.test.js` | `AC-US01-06` | **Redirect Google OAuth2**: `GET /api/auth/google` genera parametro crittografico `state` (salvato in cookie temporaneo anti-CSRF) e risponde `302 Found` con l'URL di autorizzazione Google e scope `openid email profile`. |
 | **T12** | `tests/integration/auth/googleOAuth.test.js` | `AC-US01-06` | **Registrazione rapida Google (Scenario 7)**: `GET /api/auth/google/callback` con codice valido crea nuovo utente con `role='citizen'`, `status='active'`, `auth_provider='google'`, `google_id`, nickname univoco generato, imposta cookie `auth_token` e reindirizza `302 Found`. |
-| **T13** | `tests/integration/auth/googleOAuth.test.js` | `AC-US01-07` | **Riconciliazione account locale/Google (Scenario 8)**: `GET /api/auth/google/callback` con email già presente in `pending_verification` o `active`: associa `google_id`, promuove a `active` se pending ed emette cookie di sessione. |
+| **T13** | `tests/integration/auth/googleOAuth.test.js` | `AC-US01-07` | **Riconciliazione account locale/Google (Scenario 8 e 8b)**: `GET /api/auth/google/callback` con email già presente in `pending_verification` o `active`: se `active`: associa `google_id` e `auth_provider` resta `'local'`; se `pending_verification`: promuove a `active`, imposta `auth_provider='google'`, azzera `password_hash` e invalida i token di verifica pendenti (anti pre-hijacking); in entrambi i casi emette il cookie di sessione. Se l'account esistente ha `role='operator'` il collegamento è rifiutato (redirect `/auth/login?error=operator_sso_not_allowed`, nessun cookie). |
 | **T14** | `tests/integration/auth/rateLimit.test.js` | `AC-US01-01`, `RNF13` | **Rate limiting (Scenario 9)**: 6 chiamate consecutive a `POST /api/auth/register` o 4 a `POST /api/auth/resend-verification` entro 15 minuti dallo stesso IP rispondono con `429 Too Many Requests`. |
 
 ---
@@ -63,7 +63,8 @@ I seguenti test unitari e di integrazione devono essere creati ed eseguiti prima
   - `findById(id)`
   - `findByGoogleId(googleId)`
   - `updateStatus(id, status)`
-  - `linkGoogleAccount(id, googleId)`
+  - `linkGoogleAccount(id, googleId)` (account `active`: associa `google_id`, `auth_provider` invariato)
+  - `promotePendingToGoogle(id, googleId)` (transazione: `status='active'`, `auth_provider='google'`, `password_hash=NULL`, `google_id`)
 - [ ] **Task 3.2**: Creare `src/repositories/tokenRepository.js`:
   - `createEmailVerificationToken({ userId, tokenHash, expiresAt })`
   - `findValidToken(tokenHash)` (filtro su `consumed_at IS NULL` e check scadenza)
@@ -76,7 +77,7 @@ I seguenti test unitari e di integrazione devono essere creati ed eseguiti prima
 - [ ] **Task 4.3**: Creare `src/services/emailService.js` (invio email di conferma con link frontend; supporto mock per test).
 - [ ] **Task 4.4**: Creare `src/services/nicknameService.js` (sanificazione e generazione nickname univoco per utenti Google SSO: base sanificata + suffisso casuale a 4 caratteri esadecimali per prevenire collisioni su `uq_users_nickname_lower`).
 - [ ] **Task 4.5**: Creare `src/services/googleAuthService.js` (generazione URL autorizzazione con state CSRF, scambio authorization code e recupero profilo utente).
-- [ ] **Task 4.6**: Creare `src/services/authService.js` (orchestrazione logica di registrazione locale, verifica token, reinoltro e callback Google SSO con account linking).
+- [ ] **Task 4.6**: Creare `src/services/authService.js` (orchestrazione logica di registrazione locale, verifica token, reinoltro e callback Google SSO con account linking: `active` → `linkGoogleAccount`; `pending_verification` → `promotePendingToGoogle` + `invalidatePendingTokensForUser`).
 
 ### Fase 5: Middleware di Validazione, Sicurezza e Rate Limiting
 - [ ] **Task 5.1**: Creare `src/middlewares/validationMiddleware.js` (validazione schema e sanitizzazione body per register, verify-email e resend).

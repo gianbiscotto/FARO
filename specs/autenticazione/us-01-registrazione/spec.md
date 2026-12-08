@@ -20,13 +20,14 @@
   - Il formato dell'email non è valido (standard RFC 5322);
   - Il `nickname` ha lunghezza inferiore a 3 o superiore a 30 caratteri, oppure contiene caratteri speciali non ammessi (consentiti: caratteri alfanumerici, trattino, underscore);
   - La `password` non soddisfa la policy di sicurezza (minimo 8 caratteri, almeno una lettera maiuscola, una minuscola, un numero e un carattere speciale tra `!@#$%^&*()_+-=[]{}|;:,.<>?`).
-- **`AC-US01-03` (Controllo duplicati email e nickname)**: Il sistema impedisce la creazione di account con `email` o `nickname` già registrati nel database, restituendo errore specifico o gestendo il conflitto nel rispetto della privacy e dell'anti-enumerazione.
+- **`AC-US01-03` (Controllo duplicati email e nickname)**: Il sistema impedisce la creazione di account con `email` o `nickname` già registrati nel database, restituendo `409 Conflict` con codice `RESOURCE_ALREADY_EXISTS` (Opzione A della sezione 6, punto 2; il reinoltro del link di verifica resta invece sempre generico).
 - **`AC-US01-04` (Conferma dell'indirizzo email tramite link temporaneo)**: L'apertura del link di verifica contenente un token valido e non scaduto aggiorna lo stato dell'account da `pending_verification` ad `active`, invalida il token utilizzato e consente il login.
 - **`AC-US01-05` (Gestione token non valido o scaduto e reinoltro)**: Se il token di verifica è inesistente, manomesso, già consumato o scaduto (> 24 ore), il sistema rifiuta la conferma e fornisce indicazioni per richiedere un nuovo link di verifica tramite l'endpoint dedicato.
 - **`AC-US01-06` (Registrazione rapida tramite Google SSO)**: Tramite OAuth 2.0 Authorization Code Flow, l'utente autenticato su Google viene censito con stato `active` (email verificata da Google), ruolo `citizen`, provider `google` e `google_id` univoco. Viene generato un nickname di default se non inserito.
 - **`AC-US01-07` (Riconciliazione account Google vs locale)**: Se un utente tenta la registrazione con Google e l'email esiste già registrata localmente con password:
-  - Se l'account locale è già `active`, l'accesso Google viene collegato (`account linking`) solo previa verifica di sicurezza o richiesta di conferma password;
-  - Se l'account locale è in `pending_verification`, la verifica di Google attesta la proprietà dell'indirizzo email e ne promuove lo stato ad `active`, collegando il `google_id`.
+  - Se l'account locale è già `active`, l'accesso Google viene collegato (`account linking`) associando il `google_id` al profilo esistente: la verifica di sicurezza è l'email verificata da Google (`email_verified = true`), senza ulteriore richiesta di password; `auth_provider` resta `'local'` (vincolo `chk_users_credentials`);
+  - Se l'account locale è in `pending_verification`, la verifica di Google attesta la proprietà dell'indirizzo email: l'account viene promosso ad `active` collegando il `google_id` e scartando le credenziali impostate in registrazione, che non erano mai state verificate (`password_hash = NULL`, `auth_provider = 'google'`, token di verifica pendenti invalidati). Così chi ha registrato un'email altrui senza possederla non conserva una password valida (anti pre-hijacking, vedi §6 punto 5).
+  - Se l'account esistente ha ruolo `operator`, il collegamento è rifiutato: il Google SSO è riservato ai cittadini (`operator_sso_not_allowed`, vedi US-02).
 
 ---
 
@@ -54,7 +55,7 @@ Avvia la registrazione classica tramite email e password.
       "success": true,
       "message": "Registrazione completata con successo. Controlla la tua casella email per verificare l'account.",
       "data": {
-        "userId": "d290f1ee-6c54-4b01-90e6-d701748f0851",
+        "id": "d290f1ee-6c54-4b01-90e6-d701748f0851",
         "email": "mario.rossi@example.com",
         "status": "pending_verification"
       }
@@ -68,7 +69,7 @@ Avvia la registrazione classica tramite email e password.
         "code": "VALIDATION_ERROR",
         "message": "Dati di registrazione non validi",
         "details": [
-          { "field": "password", "message": "La password deve contenere almeno 8 caratteri, una maiuscola, un numero e un simbolo speciale." }
+          { "field": "password", "message": "La password deve contenere almeno 8 caratteri, una maiuscola, una minuscola, un numero e un simbolo speciale." }
         ]
       }
     }
@@ -116,7 +117,7 @@ Verifica il token ricevuto via email e attiva l'account dell'utente.
       "success": true,
       "message": "Indirizzo email verificato con successo. Ora puoi effettuare l'accesso.",
       "data": {
-        "userId": "d290f1ee-6c54-4b01-90e6-d701748f0851",
+        "id": "d290f1ee-6c54-4b01-90e6-d701748f0851",
         "status": "active"
       }
     }
@@ -356,8 +357,18 @@ CREATE INDEX IF NOT EXISTS idx_email_verification_lookup ON email_verification_t
 - **Given** un utente già registrato localmente con email `"giulia.verdi@gmail.com"` in stato `active` con password locale
 - **When** l'utente esegue il login/registrazione tramite Google con la medesima email
 - **Then** il backend rileva la presenza dell'indirizzo email
-- **And** collega in modo sicuro l'identità associando `google_id` al profilo esistente (mantenendo `auth_provider = 'local'` o gestendo multi-provider)
+- **And** collega in modo sicuro l'identità associando `google_id` al profilo esistente (mantenendo `auth_provider = 'local'`, nel rispetto del vincolo `chk_users_credentials`)
 - **And** imposta il cookie di sessione per l'utente, consentendogli l'accesso senza duplicare il record.
+
+---
+
+### Scenario 8b: Accesso Google con email registrata localmente ma non ancora verificata (anti pre-hijacking)
+- **Riferimento AC**: `AC-US01-07`
+- **Given** un account locale in stato `pending_verification` con email `"giulia.verdi@gmail.com"` e una password scelta da chi ha effettuato la registrazione
+- **When** il titolare dell'email esegue il login/registrazione tramite Google con la medesima email (`email_verified = true`)
+- **Then** il backend promuove l'account a `status = 'active'`, associa `google_id` e imposta `auth_provider = 'google'`
+- **And** azzera `password_hash` e invalida i token di verifica pendenti, così la password originaria non consente più l'accesso
+- **And** imposta il cookie di sessione per l'utente senza duplicare il record.
 
 ---
 
@@ -378,7 +389,7 @@ Prima di procedere all'implementazione del codice e dei test della US-01, devono
    - *Problema*: Quando un utente accede per la prima volta con Google, Google restituisce il `name` (es. "Mario Rossi"), ma non un nickname univoco conforme ai vincoli del sistema (es. max 30 caratteri, caratteri alfanumerici, univoco). Se esiste già un utente con lo stesso nickname derivato, la query SQL violerà l'indice univoco `uq_users_nickname_lower`.
    - *Decisione richiesta*: Generare un nickname univoco automatico (es. `mario_rossi_a7b2` con suffisso casuale) permettendo poi la modifica nella US-03 (*Gestione profilo*), oppure richiedere uno step intermedio di completamento profilo (modal "Scegli il tuo nickname") prima di finalizzare l'account?
 
-2. **Rischio Enumerazione Utenti via `409 Conflict` su Registrazione**:
+2. **Rischio Enumerazione Utenti via `409 Conflict` su Registrazione** (*decisione adottata: Opzione A*, coerente con Scenario 3, plan e OpenAPI):
    - *Problema*: Restituire `409 Conflict` con messaggio esplicito *"L'email è già in uso"* permette a un attaccante di sondare la presenza di utenti nella piattaforma (violazione del principio di privacy RNF5 / OWASP User Enumeration).
    - *Opzioni*:
      - **Opzione A (Standard API)**: Restituire `409 Conflict` con messaggio di email o nickname duplicato (usabilità immediata per il cittadino).
@@ -391,3 +402,8 @@ Prima di procedere all'implementazione del codice e dei test della US-01, devono
 4. **Metodo HTTP per il link inviato via email (`GET` vs `POST`)**:
    - *Problema*: I client di posta e i browser aprono i link solo tramite metodo `GET`. Tuttavia, l'attivazione dell'account muta lo stato del database (non è un'operazione idempotente di sola lettura). Alcuni scanner anti-phishing/antivirus aprono automaticamente i link nelle email tramite `GET`, rischiando di consumare il token prematuramente.
    - *Decisione adottata*: Il link nell'email punta a un URL frontend (`https://<host>/auth/verify?token=...`). La pagina web carica ed esegue una chiamata esplicita `POST /api/auth/verify-email` con pulsante o dopo controllo client-side, proteggendo il token dai bot automatici di anteprima email. Confermare se questo flusso rispetta l'esperienza utente attesa.
+
+5. **Pre-hijacking dell'account (registrazione con email altrui)**:
+   - *Problema*: un attaccante registra l'email di una vittima con una password propria; l'account resta `pending_verification`. Se la vittima accede poi con Google, l'account non deve restare apribile con la password dell'attaccante.
+   - *Decisione adottata*: alla promozione di un account `pending_verification` tramite Google, `password_hash` viene azzerato, `auth_provider` diventa `'google'` e i token di verifica pendenti vengono invalidati (AC-US01-07, Scenario 8b). Per un account già `active` il collegamento resta automatico, perché l'email era già stata verificata dal titolare.
+   - *Rischio residuo*: se la vittima clicca il link di verifica ricevuto da una registrazione altrui, l'account diventa `active` con la password dell'attaccante. La mitigazione richiede il recupero password self-service (fuori scope dell'epica `autenticazione`) e va valutata quando verrà introdotto.
