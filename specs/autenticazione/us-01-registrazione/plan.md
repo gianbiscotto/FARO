@@ -45,15 +45,15 @@ I seguenti test unitari e di integrazione devono essere creati ed eseguiti prima
 - [x] **Task 1.2**: Creare runner migrazioni `src/db/migrate.js` per inizializzare il DB sia in sviluppo che nella suite di test.
 
 ### Fase 2: Scrittura Test TDD (Fase RED)
-- [ ] **Task 2.1**: Creare `tests/unit/validators/authValidators.test.js` (T01).
-- [ ] **Task 2.2**: Creare `tests/unit/services/passwordService.test.js` (T02).
-- [ ] **Task 2.3**: Creare `tests/unit/services/tokenService.test.js` (T03).
-- [ ] **Task 2.4**: Creare `tests/unit/services/emailService.test.js` (T04).
-- [ ] **Task 2.5**: Creare `tests/integration/auth/register.test.js` (T05, T06, T07).
-- [ ] **Task 2.6**: Creare `tests/integration/auth/verifyEmail.test.js` (T08, T09).
-- [ ] **Task 2.7**: Creare `tests/integration/auth/resendVerification.test.js` (T10).
-- [ ] **Task 2.8**: Creare `tests/integration/auth/googleOAuth.test.js` (T11, T12, T13).
-- [ ] **Task 2.9**: Creare `tests/integration/auth/rateLimit.test.js` (T14).
+- [x] **Task 2.1**: Creare `tests/unit/validators/authValidators.test.js` (T01).
+- [x] **Task 2.2**: Creare `tests/unit/services/passwordService.test.js` (T02).
+- [x] **Task 2.3**: Creare `tests/unit/services/tokenService.test.js` (T03).
+- [x] **Task 2.4**: Creare `tests/unit/services/emailService.test.js` (T04).
+- [x] **Task 2.5**: Creare `tests/integration/auth/register.test.js` (T05, T06, T07).
+- [x] **Task 2.6**: Creare `tests/integration/auth/verifyEmail.test.js` (T08, T09).
+- [x] **Task 2.7**: Creare `tests/integration/auth/resendVerification.test.js` (T10).
+- [x] **Task 2.8**: Creare `tests/integration/auth/googleOAuth.test.js` (T11, T12, T13).
+- [x] **Task 2.9**: Creare `tests/integration/auth/rateLimit.test.js` (T14).
 
 ### Fase 3: Repository Pattern (Accesso Dati con `pg` senza ORM)
 - [ ] **Task 3.1**: Creare `src/repositories/userRepository.js` con query parametrizzate:
