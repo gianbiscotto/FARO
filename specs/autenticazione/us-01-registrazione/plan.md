@@ -56,7 +56,7 @@ I seguenti test unitari e di integrazione devono essere creati ed eseguiti prima
 - [x] **Task 2.9**: Creare `tests/integration/auth/rateLimit.test.js` (T14).
 
 ### Fase 3: Repository Pattern (Accesso Dati con `pg` senza ORM)
-- [ ] **Task 3.1**: Creare `src/repositories/userRepository.js` con query parametrizzate:
+- [x] **Task 3.1**: Creare `src/repositories/userRepository.js` con query parametrizzate:
   - `createUser({ nickname, email, passwordHash, role, status, authProvider, googleId })`
   - `findByEmail(email)` (LOWER case)
   - `findByNickname(nickname)` (LOWER case)
@@ -65,7 +65,7 @@ I seguenti test unitari e di integrazione devono essere creati ed eseguiti prima
   - `updateStatus(id, status)`
   - `linkGoogleAccount(id, googleId)` (account `active`: associa `google_id`, `auth_provider` invariato)
   - `promotePendingToGoogle(id, googleId)` (transazione: `status='active'`, `auth_provider='google'`, `password_hash=NULL`, `google_id`)
-- [ ] **Task 3.2**: Creare `src/repositories/tokenRepository.js`:
+- [x] **Task 3.2**: Creare `src/repositories/tokenRepository.js`:
   - `createEmailVerificationToken({ userId, tokenHash, expiresAt })`
   - `findValidToken(tokenHash)` (filtro su `consumed_at IS NULL` e check scadenza)
   - `markTokenConsumed(tokenId)`

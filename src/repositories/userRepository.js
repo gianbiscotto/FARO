@@ -1,0 +1,105 @@
+const defaultPool = require('../config/db');
+
+class UserRepository {
+  constructor(pool = defaultPool) {
+    this.pool = pool;
+  }
+
+  async createUser({
+    nickname,
+    email,
+    passwordHash = null,
+    role = 'citizen',
+    status = 'pending_verification',
+    authProvider = 'local',
+    googleId = null,
+  }, db = this.pool) {
+    const query = `
+      INSERT INTO users (nickname, email, password_hash, role, status, auth_provider, google_id)
+      VALUES ($1, $2, $3, $4, $5, $6, $7)
+      RETURNING *;
+    `;
+    const values = [nickname, email, passwordHash, role, status, authProvider, googleId];
+    const res = await db.query(query, values);
+    return res.rows[0];
+  }
+
+  async findByEmail(email, db = this.pool) {
+    const query = `SELECT * FROM users WHERE LOWER(email) = LOWER($1);`;
+    const res = await db.query(query, [email]);
+    return res.rows[0] || null;
+  }
+
+  async findByNickname(nickname, db = this.pool) {
+    const query = `SELECT * FROM users WHERE LOWER(nickname) = LOWER($1);`;
+    const res = await db.query(query, [nickname]);
+    return res.rows[0] || null;
+  }
+
+  async findById(id, db = this.pool) {
+    const query = `SELECT * FROM users WHERE id = $1;`;
+    const res = await db.query(query, [id]);
+    return res.rows[0] || null;
+  }
+
+  async findByGoogleId(googleId, db = this.pool) {
+    const query = `SELECT * FROM users WHERE google_id = $1;`;
+    const res = await db.query(query, [googleId]);
+    return res.rows[0] || null;
+  }
+
+  async updateStatus(id, status, db = this.pool) {
+    const query = `
+      UPDATE users
+      SET status = $1, updated_at = CURRENT_TIMESTAMP
+      WHERE id = $2
+      RETURNING *;
+    `;
+    const res = await db.query(query, [status, id]);
+    return res.rows[0] || null;
+  }
+
+  async linkGoogleAccount(id, googleId, db = this.pool) {
+    const query = `
+      UPDATE users
+      SET google_id = $1, updated_at = CURRENT_TIMESTAMP
+      WHERE id = $2
+      RETURNING *;
+    `;
+    const res = await db.query(query, [googleId, id]);
+    return res.rows[0] || null;
+  }
+
+  async promotePendingToGoogle(id, googleId, db = this.pool) {
+    // Se db ha il metodo connect è un pool, altrimenti è un client
+    const isPool = typeof db.connect === 'function';
+    const client = isPool ? await db.connect() : db;
+
+    try {
+      if (isPool) await client.query('BEGIN');
+
+      const query = `
+        UPDATE users
+        SET status = 'active',
+            auth_provider = 'google',
+            password_hash = NULL,
+            google_id = $1,
+            updated_at = CURRENT_TIMESTAMP
+        WHERE id = $2
+        RETURNING *;
+      `;
+      const res = await client.query(query, [googleId, id]);
+
+      if (isPool) await client.query('COMMIT');
+      return res.rows[0] || null;
+    } catch (err) {
+      if (isPool) await client.query('ROLLBACK');
+      throw err;
+    } finally {
+      if (isPool) client.release();
+    }
+  }
+}
+
+module.exports = new UserRepository();
+module.exports.UserRepository = UserRepository;
