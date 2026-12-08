@@ -15,6 +15,10 @@ async function setupTestDb() {
  */
 async function cleanDb() {
   resetRateLimiters();
+  const { rows } = await pool.query('SELECT current_database() AS name');
+  if (!rows[0].name.endsWith('_test')) {
+    throw new Error(`cleanDb rifiutato: il database "${rows[0].name}" non è un database di test.`);
+  }
   try {
     await pool.query('TRUNCATE TABLE email_verification_tokens, users CASCADE;');
   } catch (err) {
