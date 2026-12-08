@@ -3,7 +3,7 @@
  * Formatta ogni errore secondo la struttura uniforme:
  * { success: false, error: { code, message, details } }
  */
-function errorHandlerMiddleware(err, req, res, next) {
+function errorHandlerMiddleware(err, req, res, _next) {
   // Gestione errori di violazione vincolo unicità PostgreSQL (SQLSTATE 23505)
   if (err.code === '23505') {
     return res.status(409).json({

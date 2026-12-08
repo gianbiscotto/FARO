@@ -1,6 +1,5 @@
 const {
   sendVerificationEmail,
-  getEmailTransporter,
   getSentEmails,
   clearSentEmails,
 } = require('../../../src/services/emailService');

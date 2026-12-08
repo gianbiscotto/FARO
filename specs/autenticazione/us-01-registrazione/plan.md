@@ -90,8 +90,8 @@ I seguenti test unitari e di integrazione devono essere creati ed eseguiti prima
 - [x] **Task 6.3**: Creare `src/app.js` (configurazione Express 5, parser JSON, cookie parser, CORS, router e error handler) e `src/server.js` (avvio server).
 
 ### Fase 7: Collaudo e Rifinitura (Fase GREEN & Refactor)
-- [ ] **Task 7.1**: Esecuzione della suite completa `npm test` verificando il superamento al 100% di tutti i 14 test (T01 - T14).
-- [ ] **Task 7.2**: Verifica finale di conformità non funzionale (protezione anti-enumerazione, cookie HTTP-only `SameSite=Strict`, corretta emissione codici HTTP `201`, `400`, `409`, `410`, `429`).
+- [x] **Task 7.1**: Esecuzione della suite completa `npm test` verificando il superamento al 100% di tutti i 14 test (T01 - T14).
+- [x] **Task 7.2**: Verifica finale di conformità non funzionale (protezione anti-enumerazione, cookie HTTP-only `SameSite=Strict`, corretta emissione codici HTTP `201`, `400`, `409`, `410`, `429`).
 
 ---
 
