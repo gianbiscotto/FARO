@@ -1,4 +1,19 @@
-# FARO
+<p align="center">
+  <img src="docs/images/logo.png" alt="Logo di Faro" width="140">
+</p>
+
+# 🔦 FARO - Navigazione Pedonale Sicura a Trento
+
+> **Progetto per il corso di Ingegneria del Software**  
+> *Dipartimento di Ingegneria e Scienza dell'Informazione (DISI) — Università degli Studi di Trento*
+
+[![Node.js](https://img.shields.io/badge/Node.js-%3E%3D20-green.svg)](https://nodejs.org/)
+[![Express](https://img.shields.io/badge/Express-5-lightgrey.svg)](https://expressjs.com/)
+[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16%2B-blue.svg)](https://www.postgresql.org/)
+[![Tests: Jest](https://img.shields.io/badge/Tests-Jest%20%2B%20Supertest-brightgreen.svg)](https://jestjs.io/)
+[![OpenAPI: 3.0](https://img.shields.io/badge/OpenAPI-3.0-brightgreen.svg)](docs/oas3.yaml)
+
+---
 
 Applicazione di navigazione pedonale progettata per migliorare la sicurezza degli spostamenti urbani a Trento. 
 A differenza dei navigatori tradizionali, Faro considera fattori come illuminazione, presenza di persone e attività commerciali aperte per suggerire percorsi più sicuri. 
