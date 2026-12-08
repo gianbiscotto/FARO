@@ -72,12 +72,12 @@ I seguenti test unitari e di integrazione devono essere creati ed eseguiti prima
   - `invalidatePendingTokensForUser(userId)`
 
 ### Fase 4: Servizi di Dominio e Logica Applicativa
-- [ ] **Task 4.1**: Creare `src/services/passwordService.js` (hashing con bcrypt cost factor 12 e verifica).
-- [ ] **Task 4.2**: Creare `src/services/tokenService.js` (generatore token random 32 byte e hashing SHA-256).
-- [ ] **Task 4.3**: Creare `src/services/emailService.js` (invio email di conferma con link frontend; supporto mock per test).
-- [ ] **Task 4.4**: Creare `src/services/nicknameService.js` (sanificazione e generazione nickname univoco per utenti Google SSO: base sanificata + suffisso casuale a 4 caratteri esadecimali per prevenire collisioni su `uq_users_nickname_lower`).
-- [ ] **Task 4.5**: Creare `src/services/googleAuthService.js` (generazione URL autorizzazione con state CSRF, scambio authorization code e recupero profilo utente).
-- [ ] **Task 4.6**: Creare `src/services/authService.js` (orchestrazione logica di registrazione locale, verifica token, reinoltro e callback Google SSO con account linking: `active` → `linkGoogleAccount`; `pending_verification` → `promotePendingToGoogle` + `invalidatePendingTokensForUser`).
+- [x] **Task 4.1**: Creare `src/services/passwordService.js` (hashing con bcrypt cost factor 12 e verifica).
+- [x] **Task 4.2**: Creare `src/services/tokenService.js` (generatore token random 32 byte e hashing SHA-256).
+- [x] **Task 4.3**: Creare `src/services/emailService.js` (invio email di conferma con link frontend; supporto mock per test).
+- [x] **Task 4.4**: Creare `src/services/nicknameService.js` (sanificazione e generazione nickname univoco per utenti Google SSO: base sanificata + suffisso casuale a 4 caratteri esadecimali per prevenire collisioni su `uq_users_nickname_lower`).
+- [x] **Task 4.5**: Creare `src/services/googleAuthService.js` (generazione URL autorizzazione con state CSRF, scambio authorization code e recupero profilo utente).
+- [x] **Task 4.6**: Creare `src/services/authService.js` (orchestrazione logica di registrazione locale, verifica token, reinoltro e callback Google SSO con account linking: `active` → `linkGoogleAccount`; `pending_verification` → `promotePendingToGoogle` + `invalidatePendingTokensForUser`).
 
 ### Fase 5: Middleware di Validazione, Sicurezza e Rate Limiting
 - [ ] **Task 5.1**: Creare `src/middlewares/validationMiddleware.js` (validazione schema e sanitizzazione body per register, verify-email e resend).
