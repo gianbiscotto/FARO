@@ -251,7 +251,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/UserProfileResponse'
+                $ref: '#/components/schemas/AuthSessionResponse'
         '401':
           description: Cookie assente, token non valido, scaduto o versione revocata
           content:
@@ -757,7 +757,7 @@ components:
           minLength: 8
           maxLength: 128
           example: 'Password123!'
-          description: Password conforme ai criteri (minimo 8 caratteri, almeno una maiuscola, un numero e un simbolo speciale)
+          description: Password conforme ai criteri (minimo 8 caratteri, almeno una maiuscola, una minuscola, un numero e un simbolo speciale)
 
     RegisterSuccessResponse:
       type: object
@@ -775,11 +775,11 @@ components:
         data:
           type: object
           required:
-            - userId
+            - id
             - email
             - status
           properties:
-            userId:
+            id:
               type: string
               format: uuid
               example: d290f1ee-6c54-4b01-90e6-d701748f0851
@@ -819,10 +819,10 @@ components:
         data:
           type: object
           required:
-            - userId
+            - id
             - status
           properties:
-            userId:
+            id:
               type: string
               format: uuid
               example: d290f1ee-6c54-4b01-90e6-d701748f0851
@@ -866,7 +866,7 @@ components:
           example: password
         message:
           type: string
-          example: La password deve contenere almeno 8 caratteri, una maiuscola, un numero e un simbolo speciale.
+          example: La password deve contenere almeno 8 caratteri, una maiuscola, una minuscola, un numero e un simbolo speciale.
 
     ValidationErrorResponse:
       type: object
@@ -1011,6 +1011,55 @@ components:
         - nickname
         - email
         - role
+        - authProvider
+      properties:
+        id:
+          type: string
+          format: uuid
+          example: d290f1ee-6c54-4b01-90e6-d701748f0851
+        nickname:
+          type: string
+          example: mario_rossi
+        email:
+          type: string
+          format: email
+          example: mario.rossi@example.com
+        role:
+          type: string
+          enum:
+            - citizen
+            - operator
+          example: citizen
+        authProvider:
+          type: string
+          enum:
+            - local
+            - google
+          example: local
+        preferredLanguage:
+          type: string
+          enum:
+            - it
+            - en
+            - de
+          example: it
+          description: Lingua preferita dell'utente
+        createdAt:
+          type: string
+          format: date-time
+          example: '2026-03-01T10:00:00.000Z'
+        updatedAt:
+          type: string
+          format: date-time
+          example: '2026-03-05T14:30:00.000Z'
+
+    AuthSessionUserDto:
+      type: object
+      required:
+        - id
+        - nickname
+        - email
+        - role
         - status
         - authProvider
       properties:
@@ -1045,22 +1094,23 @@ components:
             - local
             - google
           example: local
-        preferredLanguage:
-          type: string
-          enum:
-            - it
-            - en
-            - de
-          example: it
-          description: Lingua preferita dell'utente
-        createdAt:
-          type: string
-          format: date-time
-          example: '2026-03-01T10:00:00.000Z'
-        updatedAt:
-          type: string
-          format: date-time
-          example: '2026-03-05T14:30:00.000Z'
+
+    AuthSessionResponse:
+      type: object
+      required:
+        - success
+        - data
+      properties:
+        success:
+          type: boolean
+          example: true
+        data:
+          type: object
+          required:
+            - user
+          properties:
+            user:
+              $ref: '#/components/schemas/AuthSessionUserDto'
 
     UserProfileResponse:
       type: object
