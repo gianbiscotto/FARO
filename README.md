@@ -77,5 +77,5 @@ npm run test:coverage
    ```
 4. Eseguire il provisioning protetto degli operatori comunali tramite lo script di provisioning dedicato:
    ```bash
-   npm run db:provision:operator
+   npm run db:provision:operator -- --email <email> --nickname <nickname>
    ```

@@ -6,13 +6,15 @@
 - **Language**: Documentation and domain specifications are maintained in Italian.
 
 ## Documentation Structure
-- `docs/requirements.md`: Condensed source of truth for actors, requirements (RF1–RF12, RNF1–RNF13), use cases (UC1–UC23), and user stories (US01–US23).
-- `docs/D1.md`: Full project deliverable detailing project problem/scope, functional and non-functional requirements, open clarifications (GAP/CLAR), and use case narratives.
-- `docs/images/`: Sequence diagrams exported from draw.io in SVG format. Naming convention: `Sequence Diagram UC<NN>.drawio.svg` (zero-padded two-digit ID, e.g., `UC01`–`UC07`).
+- `docs/requirements.md`: Condensed extract of the D1 for actors, requirements (RF1–RF12, RNF1–RNF13) and use cases (UC1–UC23). The full D1 (use case narratives, user stories, mockups) is maintained outside the repository.
+- `docs/backlog.md`: Product backlog with epics, user stories (US-01–US-23, with hyphen), estimates, dependencies and sprint assignment.
+- `docs/oas3.yaml`: OpenAPI 3 contract, updated before the code of each user story.
+- `specs/<epic>/intent.md` and `specs/<epic>/us-XX-<name>/{spec,plan}.md`: Spec-Driven Development artifacts (Sprint 1: `autenticazione` US-01/US-02, `gestione_account` US-03/US-04). Specs and plans take precedence over the D1 where they differ.
+- Workflow: one Issue and one `feature/us-XX` branch per user story, with PR and review; artifact updates (requirements, `oas3.yaml`) go in the same PR as the user story.
 
 ## Planned Stack
 - **Backend**: Node.js, Express 5, PostgreSQL (local / Docker Compose in dev/test, Neon PostgreSQL in production, `pg` driver).
-- **Frontend**: HTML, CSS, JavaScript, PHP.
+- **Frontend**: HTML, Vue.js.
 - **Testing**: Jest, Supertest.
 - *Note*: When scaffolding the project or adding code, initialize standard manifests (e.g., `package.json`) consistent with this stack.
 
