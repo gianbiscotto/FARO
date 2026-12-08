@@ -80,9 +80,9 @@ I seguenti test unitari e di integrazione devono essere creati ed eseguiti prima
 - [x] **Task 4.6**: Creare `src/services/authService.js` (orchestrazione logica di registrazione locale, verifica token, reinoltro e callback Google SSO con account linking: `active` → `linkGoogleAccount`; `pending_verification` → `promotePendingToGoogle` + `invalidatePendingTokensForUser`).
 
 ### Fase 5: Middleware di Validazione, Sicurezza e Rate Limiting
-- [ ] **Task 5.1**: Creare `src/middlewares/validationMiddleware.js` (validazione schema e sanitizzazione body per register, verify-email e resend).
-- [ ] **Task 5.2**: Creare `src/middlewares/rateLimiterMiddleware.js` (policy rate limit su `/api/auth/register` e `/api/auth/resend-verification`).
-- [ ] **Task 5.3**: Creare `src/middlewares/errorHandlerMiddleware.js` (formattazione uniforme risposte di errore JSON `{ success: false, error: { code, message, details } }`).
+- [x] **Task 5.1**: Creare `src/middlewares/validationMiddleware.js` (validazione schema e sanitizzazione body per register, verify-email e resend).
+- [x] **Task 5.2**: Creare `src/middlewares/rateLimiterMiddleware.js` (policy rate limit su `/api/auth/register` e `/api/auth/resend-verification`).
+- [x] **Task 5.3**: Creare `src/middlewares/errorHandlerMiddleware.js` (formattazione uniforme risposte di errore JSON `{ success: false, error: { code, message, details } }`).
 
 ### Fase 6: Controller e Route Express
 - [ ] **Task 6.1**: Creare `src/controllers/authController.js` (`register`, `verifyEmail`, `resendVerification`, `googleRedirect`, `googleCallback`).
