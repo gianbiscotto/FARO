@@ -1,10 +1,8 @@
-// dotenv va caricato prima di db.js, che legge DATABASE_URL all'import
-require('dotenv').config({ quiet: true });
-
+const env = require('./config/env');
 const app = require('./app');
 const pool = require('./config/db');
 
-const PORT = process.env.PORT || 3000;
+const PORT = env.PORT;
 
 async function main() {
   await pool.query('SELECT 1'); // verifica che il database risponda

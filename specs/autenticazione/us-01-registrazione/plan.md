@@ -35,10 +35,10 @@ I seguenti test unitari e di integrazione devono essere creati ed eseguiti prima
 
 ### Fase 0: Setup Iniziale e Scaffolding del Progetto
 *Predisposizione dell'ambiente runtime, dipendenze e configurazione database/test.*
-- [ ] **Task 0.1**: Inizializzare `package.json` con dipendenze di produzione (`express@^5.0.0`, `pg`, `bcrypt`, `jsonwebtoken`, `dotenv`, `express-rate-limit`, `cookie-parser`, `cors`, `nodemailer`, `google-auth-library`) e di sviluppo (`jest`, `supertest`, `eslint`).
-- [ ] **Task 0.2**: Creare file di configurazione ambiente `.env.example` e loader validato `src/config/env.js`.
-- [ ] **Task 0.3**: Configurare Jest (`jest.config.js`) e helper di connessione/pulizia DB di test (`tests/helpers/testDb.js`).
-- [ ] **Task 0.4**: Configurare il pool di connessione PostgreSQL in `src/config/db.js` con driver nativo `pg`.
+- [x] **Task 0.1**: Inizializzare `package.json` con dipendenze di produzione (`express@^5.0.0`, `pg`, `bcrypt`, `jsonwebtoken`, `dotenv`, `express-rate-limit`, `cookie-parser`, `cors`, `nodemailer`, `google-auth-library`) e di sviluppo (`jest`, `supertest`, `eslint`).
+- [x] **Task 0.2**: Creare file di configurazione ambiente `.env.example` e loader validato `src/config/env.js`.
+- [x] **Task 0.3**: Configurare Jest (`jest.config.js`) e helper di connessione/pulizia DB di test (`tests/helpers/testDb.js`).
+- [x] **Task 0.4**: Configurare il pool di connessione PostgreSQL in `src/config/db.js` con driver nativo `pg`.
 
 ### Fase 1: Database & Migrazioni DDL
 - [ ] **Task 1.1**: Creare script SQL `src/db/migrations/001_create_users_and_tokens.sql` (tabelle `users`, `email_verification_tokens`, estensione `pgcrypto`, vincoli `CHECK`, indici lower-case `uq_users_email_lower`, `uq_users_nickname_lower`, indice univoco parziale `uq_users_google_id`).
