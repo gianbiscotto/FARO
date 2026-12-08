@@ -1,5 +1,6 @@
 const pool = require('../../src/config/db');
 const { runMigrations } = require('../../src/db/migrate');
+const { resetRateLimiters } = require('../../src/middlewares/rateLimiterMiddleware');
 
 /**
  * Inizializza lo schema del database eseguendo le migrazioni DDL.
@@ -9,10 +10,11 @@ async function setupTestDb() {
 }
 
 /**
- * Pulisce le tabelle create da US-01 prima o dopo i test.
+ * Pulisce le tabelle create da US-01 prima o dopo i test e resetta i rate limiter.
  * Gestisce l'assenza temporanea delle tabelle (es. durante le prime fasi TDD).
  */
 async function cleanDb() {
+  resetRateLimiters();
   try {
     await pool.query('TRUNCATE TABLE email_verification_tokens, users CASCADE;');
   } catch (err) {

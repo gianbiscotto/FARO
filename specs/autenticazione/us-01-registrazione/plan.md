@@ -85,9 +85,9 @@ I seguenti test unitari e di integrazione devono essere creati ed eseguiti prima
 - [x] **Task 5.3**: Creare `src/middlewares/errorHandlerMiddleware.js` (formattazione uniforme risposte di errore JSON `{ success: false, error: { code, message, details } }`).
 
 ### Fase 6: Controller e Route Express
-- [ ] **Task 6.1**: Creare `src/controllers/authController.js` (`register`, `verifyEmail`, `resendVerification`, `googleRedirect`, `googleCallback`).
-- [ ] **Task 6.2**: Creare `src/routes/authRoutes.js` (collegamento route, middleware specifici e controller).
-- [ ] **Task 6.3**: Creare `src/app.js` (configurazione Express 5, parser JSON, cookie parser, CORS, router e error handler) e `src/server.js` (avvio server).
+- [x] **Task 6.1**: Creare `src/controllers/authController.js` (`register`, `verifyEmail`, `resendVerification`, `googleRedirect`, `googleCallback`).
+- [x] **Task 6.2**: Creare `src/routes/authRoutes.js` (collegamento route, middleware specifici e controller).
+- [x] **Task 6.3**: Creare `src/app.js` (configurazione Express 5, parser JSON, cookie parser, CORS, router e error handler) e `src/server.js` (avvio server).
 
 ### Fase 7: Collaudo e Rifinitura (Fase GREEN & Refactor)
 - [ ] **Task 7.1**: Esecuzione della suite completa `npm test` verificando il superamento al 100% di tutti i 14 test (T01 - T14).
