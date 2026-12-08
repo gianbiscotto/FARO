@@ -41,8 +41,8 @@ I seguenti test unitari e di integrazione devono essere creati ed eseguiti prima
 - [x] **Task 0.4**: Configurare il pool di connessione PostgreSQL in `src/config/db.js` con driver nativo `pg`.
 
 ### Fase 1: Database & Migrazioni DDL
-- [ ] **Task 1.1**: Creare script SQL `src/db/migrations/001_create_users_and_tokens.sql` (tabelle `users`, `email_verification_tokens`, estensione `pgcrypto`, vincoli `CHECK`, indici lower-case `uq_users_email_lower`, `uq_users_nickname_lower`, indice univoco parziale `uq_users_google_id`).
-- [ ] **Task 1.2**: Creare runner migrazioni `src/db/migrate.js` per inizializzare il DB sia in sviluppo che nella suite di test.
+- [x] **Task 1.1**: Creare script SQL `src/db/migrations/001_create_users_and_tokens.sql` (tabelle `users`, `email_verification_tokens`, estensione `pgcrypto`, vincoli `CHECK`, indici lower-case `uq_users_email_lower`, `uq_users_nickname_lower`, indice univoco parziale `uq_users_google_id`).
+- [x] **Task 1.2**: Creare runner migrazioni `src/db/migrate.js` per inizializzare il DB sia in sviluppo che nella suite di test.
 
 ### Fase 2: Scrittura Test TDD (Fase RED)
 - [ ] **Task 2.1**: Creare `tests/unit/validators/authValidators.test.js` (T01).

@@ -1,4 +1,12 @@
 const pool = require('../../src/config/db');
+const { runMigrations } = require('../../src/db/migrate');
+
+/**
+ * Inizializza lo schema del database eseguendo le migrazioni DDL.
+ */
+async function setupTestDb() {
+  await runMigrations(pool);
+}
 
 /**
  * Pulisce le tabelle create da US-01 prima o dopo i test.
@@ -31,6 +39,7 @@ async function query(text, params) {
 
 module.exports = {
   pool,
+  setupTestDb,
   cleanDb,
   closeDb,
   query,
