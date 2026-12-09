@@ -1,0 +1,83 @@
+/* ==========================================================
+   FARO - Modalità alta accessibilità (RNF9, WCAG 2.1 AA)
+   Si attiva con la classe "a11y" su <html> (vedi src/a11y.js).
+   Va caricato DOPO base.css: gli !important servono a battere gli stili normali.
+   ========================================================== */
+
+/* Testo più grande del 25% */
+html.a11y { font-size: 125%; }
+
+html.a11y body {
+  background: #000 !important;
+  color: #fff !important;
+  line-height: 1.6;
+}
+
+/* Via sfumature e bagliori: nero pieno, contrasto massimo */
+html.a11y .aurora-bg::before,
+html.a11y .aurora-bg::after { display: none !important; }
+
+/* Testi secondari quasi bianchi (rapporto > 15:1 su nero) */
+html.a11y .muted,
+html.a11y .brand-tagline,
+html.a11y .consent-text,
+html.a11y .card-footer,
+html.a11y label { color: #f3f6ff !important; }
+html.a11y ::placeholder { color: #d9deea !important; opacity: 1 !important; }
+html.a11y .field > .fa-solid,
+html.a11y .field > .fa-regular,
+html.a11y .pw-toggle { color: #f3f6ff !important; }
+
+/* Pannelli e campi: niente trasparenza né sfocatura, bordo netto */
+html.a11y .glass-panel,
+html.a11y .glass-input,
+html.a11y .lang-switch {
+  background: #000 !important;
+  background-image: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border: 2px solid #fff !important;
+  box-shadow: none !important;
+  text-shadow: none !important;
+  color: #fff !important;
+}
+html.a11y .glass-input[aria-invalid="true"] { border: 3px solid #ffb3bf !important; }
+
+/* Badge e cerchi: bordo bianco, niente tinte trasparenti */
+html.a11y .badge,
+html.a11y .icon-circle { background: #000 !important; border: 2px solid #fff !important; color: #fff !important; }
+
+/* Errori: bordo + icona + testo, non solo il colore */
+html.a11y .alert-error { background: #000 !important; border: 2px solid #ffb3bf !important; color: #ffd6dc !important; box-shadow: none !important; }
+html.a11y .alert-ok { background: #000 !important; border: 2px solid #7cf5b4 !important; color: #c9ffe0 !important; }
+html.a11y .field-error { color: #ffd6dc !important; font-weight: 600; }
+
+/* Pulsanti: tinte piene con testo bianco (contrasto ≥ 7:1) */
+html.a11y .btn-blue {
+  background: #0a3d91 !important; background-image: none !important;
+  border: 2px solid #fff !important; box-shadow: none !important; color: #fff !important;
+}
+html.a11y .btn-outline { border: 2px solid #fff !important; }
+html.a11y .btn-google { border: 2px solid #fff !important; }
+html.a11y .lang-btn[aria-pressed="true"] { background: #0a3d91 !important; outline: 3px solid #ffdd00; box-shadow: none !important; }
+html.a11y a, html.a11y .link-button { color: #9fd0ff !important; }
+
+/* Checkbox del consenso: selezionata = bordo giallo spesso, non solo colore */
+html.a11y .consent-box { background: #000 !important; border: 2px solid #fff !important; }
+html.a11y .consent-input:checked + .consent-box { background: #0a3d91 !important; border: 3px solid #ffdd00 !important; }
+
+/* Separatori ben visibili */
+html.a11y .divider::before, html.a11y .divider::after,
+html.a11y .card-footer { border-color: #fff !important; }
+html.a11y .divider { color: #fff !important; }
+
+/* Focus molto evidente */
+html.a11y :focus-visible { outline: 4px solid #ffdd00 !important; outline-offset: 3px !important; }
+html.a11y .consent-input:focus-visible + .consent-box { outline: 4px solid #ffdd00 !important; outline-offset: 3px !important; }
+
+/* Nessuna animazione o transizione */
+html.a11y *, html.a11y *::before, html.a11y *::after {
+  animation: none !important;
+  transition: none !important;
+  scroll-behavior: auto !important;
+}
