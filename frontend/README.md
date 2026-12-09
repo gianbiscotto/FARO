@@ -11,6 +11,11 @@ Single Page Application di Faro. Ogni User Story aggiunge le sue viste in `src/v
 
 Le route `/auth/verify`, `/auth/login` e `/app/map` sono quelle usate dal backend nei link email e nei redirect: non rinominarle.
 
+## Lingue e accessibilità
+
+- **Lingue (RNF6):** italiano, inglese e tedesco. I testi stanno in `src/i18n/messages.js`; nei componenti si usa `t('chiave')`. Il selettore IT/EN/DE è in `src/components/TopBar.vue`, presente su ogni pagina, e la scelta resta salvata nel browser.
+- **Accessibilità (RNF9):** pulsante "Modalità accessibile" su ogni pagina (contrasto massimo, testo più grande, niente animazioni), regole in `src/assets/accessibility.css`; link "Vai al contenuto" per la tastiera, aree di tocco da 44 px, errori annunciati agli screen reader.
+
 ## Avvio in locale
 
 Serve il backend avviato su `http://localhost:3000` (`npm start` nella root, con `FRONTEND_URL=http://localhost:5173` nel `.env`).

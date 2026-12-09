@@ -3,6 +3,7 @@ import { ref, reactive } from 'vue'
 import { RouterLink } from 'vue-router'
 import { register } from '@/api/auth.js'
 import { nicknameError, emailError, passwordError } from '@/validators.js'
+import { t, errorKey } from '@/i18n'
 import GoogleButton from '@/components/GoogleButton.vue'
 import ResendVerification from '@/components/ResendVerification.vue'
 
@@ -13,24 +14,28 @@ const password2 = ref('')
 const consent = ref(false)
 const showPassword = ref(false)
 
+// Gli errori sono salvati come chiavi di traduzione: se l'utente cambia lingua, cambiano anche loro
 const fieldErrors = reactive({ nickname: '', email: '', password: '', password2: '', consent: '' })
-const errorMessage = ref('')     // errore generale (409, 429, rete…)
+const errorMsgKey = ref('')      // errore generale (409, 429, rete…)
 const loading = ref(false)
 const registeredEmail = ref('')  // valorizzata dopo il 201: mostra il messaggio "controlla la posta"
 const showResend = ref(false)
+
+// Per gli errori 400 il server indica il campo sbagliato: mostriamo il nostro messaggio tradotto
+const FIELD_KEYS = { nickname: 'reg.errNick', email: 'reg.errEmail', password: 'reg.errPass' }
 
 // AC-US01-02: controllo dei formati prima di chiamare il server
 function validate() {
   fieldErrors.nickname = nicknameError(nickname.value)
   fieldErrors.email = emailError(email.value)
   fieldErrors.password = passwordError(password.value)
-  fieldErrors.password2 = password.value === password2.value ? '' : 'Le due password non coincidono.'
-  fieldErrors.consent = consent.value ? '' : 'Per continuare devi accettare il consenso.'
+  fieldErrors.password2 = password.value === password2.value ? '' : 'reg.errMatch'
+  fieldErrors.consent = consent.value ? '' : 'reg.errConsent'
   return Object.values(fieldErrors).every(e => !e)
 }
 
 async function submit() {
-  errorMessage.value = ''
+  errorMsgKey.value = ''
   if (!validate()) return
 
   loading.value = true
@@ -46,11 +51,11 @@ async function submit() {
   // 400 VALIDATION_ERROR: il server indica il campo sbagliato in error.details
   if (res.error.details) {
     for (const d of res.error.details) {
-      if (d.field in fieldErrors) fieldErrors[d.field] = d.message
+      if (FIELD_KEYS[d.field]) fieldErrors[d.field] = FIELD_KEYS[d.field]
     }
   }
   // 409 RESOURCE_ALREADY_EXISTS (AC-US01-03), 429 RATE_LIMIT_EXCEEDED, rete…
-  errorMessage.value = res.error.message
+  errorMsgKey.value = errorKey(res.error)
 }
 </script>
 
@@ -58,13 +63,10 @@ async function submit() {
   <!-- Dopo la registrazione: AC-US01-01 -->
   <section v-if="registeredEmail" class="card center glass-panel">
     <div class="icon-circle"><i class="fa-regular fa-envelope" aria-hidden="true"></i></div>
-    <h1>Controlla la tua email</h1>
-    <p class="muted">
-      Abbiamo inviato un link di conferma a <strong>{{ registeredEmail }}</strong>.
-      Il link vale 24 ore: aprilo per attivare l'account.
-    </p>
+    <h1>{{ t('reg.successTitle') }}</h1>
+    <p class="muted">{{ t('reg.successText', { email: registeredEmail }) }}</p>
     <button v-if="!showResend" type="button" class="link-button" @click="showResend = true">
-      Non è arrivato nulla? Reinvia email di verifica
+      {{ t('reg.notArrived') }}
     </button>
     <ResendVerification v-else :email="registeredEmail" />
   </section>
@@ -72,77 +74,77 @@ async function submit() {
   <!-- Form di registrazione -->
   <section v-else class="card glass-panel">
     <div>
-      <h1>Crea il tuo account</h1>
-      <p class="muted">Registrati con email e password o continua con Google.</p>
+      <h1>{{ t('reg.heading') }}</h1>
+      <p class="muted">{{ t('reg.sub') }}</p>
     </div>
 
     <form novalidate @submit.prevent="submit">
-      <label for="nickname">Nickname</label>
+      <label for="nickname">{{ t('reg.nick') }}</label>
       <div class="field">
         <i class="fa-regular fa-user" aria-hidden="true"></i>
         <input id="nickname" v-model="nickname" class="glass-input" type="text" maxlength="30"
-               autocomplete="username" placeholder="es. mario_rossi"
+               autocomplete="username" :placeholder="t('reg.nickPh')"
                :aria-invalid="!!fieldErrors.nickname" aria-describedby="nickname-error" />
       </div>
-      <p id="nickname-error" class="field-error">{{ fieldErrors.nickname }}</p>
+      <p id="nickname-error" class="field-error">{{ fieldErrors.nickname && t(fieldErrors.nickname) }}</p>
 
-      <label for="email">Email</label>
+      <label for="email">{{ t('reg.email') }}</label>
       <div class="field">
         <i class="fa-regular fa-envelope" aria-hidden="true"></i>
         <input id="email" v-model="email" class="glass-input" type="email" autocomplete="email"
-               placeholder="nome@esempio.it"
+               :placeholder="t('reg.emailPh')"
                :aria-invalid="!!fieldErrors.email" aria-describedby="email-error" />
       </div>
-      <p id="email-error" class="field-error">{{ fieldErrors.email }}</p>
+      <p id="email-error" class="field-error">{{ fieldErrors.email && t(fieldErrors.email) }}</p>
 
-      <label for="password">Password</label>
+      <label for="password">{{ t('reg.password') }}</label>
       <div class="field has-toggle">
         <i class="fa-solid fa-lock" aria-hidden="true"></i>
         <input id="password" v-model="password" class="glass-input"
                :type="showPassword ? 'text' : 'password'" autocomplete="new-password"
-               placeholder="Almeno 8 caratteri"
+               :placeholder="t('reg.passPh')"
                :aria-invalid="!!fieldErrors.password" aria-describedby="password-error" />
         <button type="button" class="pw-toggle" @click="showPassword = !showPassword"
-                :aria-pressed="showPassword" :aria-label="showPassword ? 'Nascondi password' : 'Mostra password'">
+                :aria-pressed="showPassword" :aria-label="showPassword ? t('reg.hidePass') : t('reg.showPass')">
           <i :class="showPassword ? 'fa-regular fa-eye-slash' : 'fa-regular fa-eye'" aria-hidden="true"></i>
         </button>
       </div>
-      <p id="password-error" class="field-error">{{ fieldErrors.password }}</p>
+      <p id="password-error" class="field-error">{{ fieldErrors.password && t(fieldErrors.password) }}</p>
 
-      <label for="password2">Ripeti la password</label>
+      <label for="password2">{{ t('reg.repeat') }}</label>
       <div class="field">
         <i class="fa-solid fa-lock" aria-hidden="true"></i>
         <input id="password2" v-model="password2" class="glass-input"
                :type="showPassword ? 'text' : 'password'" autocomplete="new-password"
-               placeholder="Ripeti la password"
+               :placeholder="t('reg.repeat')"
                :aria-invalid="!!fieldErrors.password2" aria-describedby="password2-error" />
       </div>
-      <p id="password2-error" class="field-error">{{ fieldErrors.password2 }}</p>
+      <p id="password2-error" class="field-error">{{ fieldErrors.password2 && t(fieldErrors.password2) }}</p>
 
       <!-- Consenso (MU-Fig.2), come in GallSimbo: obbligatorio per registrarsi -->
       <label class="consent glass-panel">
         <input v-model="consent" type="checkbox" class="consent-input" aria-describedby="consent-error" />
         <span class="consent-box"><i class="fa-solid fa-check" aria-hidden="true"></i></span>
-        <span class="consent-text">Acconsento all'uso di posizione e dati per far funzionare l'app</span>
+        <span class="consent-text">{{ t('reg.consent') }}</span>
       </label>
-      <p id="consent-error" class="field-error">{{ fieldErrors.consent }}</p>
+      <p id="consent-error" class="field-error">{{ fieldErrors.consent && t(fieldErrors.consent) }}</p>
 
-      <p v-if="errorMessage" class="alert alert-error" role="alert">
-        <i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i><span>{{ errorMessage }}</span>
+      <p v-if="errorMsgKey" class="alert alert-error" role="alert">
+        <i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i><span>{{ t(errorMsgKey) }}</span>
       </p>
 
       <button class="btn btn-blue" type="submit" :disabled="loading">
         <span class="btn-dot"><i class="fa-solid fa-check" aria-hidden="true"></i></span>
-        {{ loading ? 'Registrazione…' : 'Crea account' }}
+        {{ loading ? t('reg.loading') : t('reg.submit') }}
       </button>
     </form>
 
-    <div class="divider">oppure</div>
-    <GoogleButton label="Registrati con Google" />
+    <div class="divider">{{ t('reg.or') }}</div>
+    <GoogleButton label-key="reg.google" />
 
     <div class="card-footer">
-      <span>Hai già un account?</span>
-      <RouterLink to="/auth/login" class="btn btn-outline">Accedi</RouterLink>
+      <span>{{ t('reg.haveAccount') }}</span>
+      <RouterLink to="/auth/login" class="btn btn-outline">{{ t('reg.toLogin') }}</RouterLink>
     </div>
   </section>
 </template>
