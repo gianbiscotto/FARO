@@ -1,5 +1,5 @@
 <script setup>
-import { ref, reactive } from 'vue'
+import { ref, reactive, computed } from 'vue'
 import { RouterLink } from 'vue-router'
 import { register } from '@/api/auth.js'
 import { nicknameError, emailError, passwordError } from '@/validators.js'
@@ -20,6 +20,10 @@ const errorMsgKey = ref('')      // errore generale (409, 429, rete…)
 const loading = ref(false)
 const registeredEmail = ref('')  // valorizzata dopo il 201: mostra il messaggio "controlla la posta"
 const showResend = ref(false)
+
+// Come in GallSimbo c'è un solo riquadro di errore (così la pagina non si allunga):
+// mostra il primo campo sbagliato, altrimenti l'errore arrivato dal server.
+const shownError = computed(() => Object.values(fieldErrors).find(e => e) || errorMsgKey.value)
 
 // Per gli errori 400 il server indica il campo sbagliato: mostriamo il nostro messaggio tradotto
 const FIELD_KEYS = { nickname: 'reg.errNick', email: 'reg.errEmail', password: 'reg.errPass' }
@@ -75,62 +79,60 @@ async function submit() {
   <section v-else class="card glass-panel">
     <div>
       <h1>{{ t('reg.heading') }}</h1>
-      <p class="muted">{{ t('reg.sub') }}</p>
+      <p class="muted card-sub">{{ t('reg.sub') }}</p>
     </div>
 
     <form novalidate @submit.prevent="submit">
-      <label for="nickname">{{ t('reg.nick') }}</label>
+      <!-- Le etichette sono lette dagli screen reader ma non occupano spazio (sr-only):
+           a schermo si vede il placeholder, come in GallSimbo -->
+      <label for="nickname" class="sr-only">{{ t('reg.nick') }}</label>
       <div class="field">
         <i class="fa-regular fa-user" aria-hidden="true"></i>
         <input id="nickname" v-model="nickname" class="glass-input" type="text" maxlength="30"
-               autocomplete="username" :placeholder="t('reg.nickPh')"
-               :aria-invalid="!!fieldErrors.nickname" aria-describedby="nickname-error" />
+               autocomplete="username" :placeholder="t('reg.nick')"
+               :aria-invalid="!!fieldErrors.nickname" aria-describedby="register-error" />
       </div>
-      <p id="nickname-error" class="field-error">{{ fieldErrors.nickname && t(fieldErrors.nickname) }}</p>
 
-      <label for="email">{{ t('reg.email') }}</label>
+      <label for="email" class="sr-only">{{ t('reg.email') }}</label>
       <div class="field">
         <i class="fa-regular fa-envelope" aria-hidden="true"></i>
         <input id="email" v-model="email" class="glass-input" type="email" autocomplete="email"
-               :placeholder="t('reg.emailPh')"
-               :aria-invalid="!!fieldErrors.email" aria-describedby="email-error" />
+               :placeholder="t('reg.email')"
+               :aria-invalid="!!fieldErrors.email" aria-describedby="register-error" />
       </div>
-      <p id="email-error" class="field-error">{{ fieldErrors.email && t(fieldErrors.email) }}</p>
 
-      <label for="password">{{ t('reg.password') }}</label>
+      <label for="password" class="sr-only">{{ t('reg.password') }}</label>
       <div class="field has-toggle">
         <i class="fa-solid fa-lock" aria-hidden="true"></i>
         <input id="password" v-model="password" class="glass-input"
                :type="showPassword ? 'text' : 'password'" autocomplete="new-password"
                :placeholder="t('reg.passPh')"
-               :aria-invalid="!!fieldErrors.password" aria-describedby="password-error" />
+               :aria-invalid="!!fieldErrors.password" aria-describedby="register-error" />
         <button type="button" class="pw-toggle" @click="showPassword = !showPassword"
                 :aria-pressed="showPassword" :aria-label="showPassword ? t('reg.hidePass') : t('reg.showPass')">
           <i :class="showPassword ? 'fa-regular fa-eye-slash' : 'fa-regular fa-eye'" aria-hidden="true"></i>
         </button>
       </div>
-      <p id="password-error" class="field-error">{{ fieldErrors.password && t(fieldErrors.password) }}</p>
 
-      <label for="password2">{{ t('reg.repeat') }}</label>
+      <label for="password2" class="sr-only">{{ t('reg.repeat') }}</label>
       <div class="field">
         <i class="fa-solid fa-lock" aria-hidden="true"></i>
         <input id="password2" v-model="password2" class="glass-input"
                :type="showPassword ? 'text' : 'password'" autocomplete="new-password"
                :placeholder="t('reg.repeat')"
-               :aria-invalid="!!fieldErrors.password2" aria-describedby="password2-error" />
+               :aria-invalid="!!fieldErrors.password2" aria-describedby="register-error" />
       </div>
-      <p id="password2-error" class="field-error">{{ fieldErrors.password2 && t(fieldErrors.password2) }}</p>
 
       <!-- Consenso (MU-Fig.2), come in GallSimbo: obbligatorio per registrarsi -->
       <label class="consent glass-panel">
-        <input v-model="consent" type="checkbox" class="consent-input" aria-describedby="consent-error" />
+        <input v-model="consent" type="checkbox" class="consent-input"
+               :aria-invalid="!!fieldErrors.consent" aria-describedby="register-error" />
         <span class="consent-box"><i class="fa-solid fa-check" aria-hidden="true"></i></span>
         <span class="consent-text">{{ t('reg.consent') }}</span>
       </label>
-      <p id="consent-error" class="field-error">{{ fieldErrors.consent && t(fieldErrors.consent) }}</p>
 
-      <p v-if="errorMsgKey" class="alert alert-error" role="alert">
-        <i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i><span>{{ t(errorMsgKey) }}</span>
+      <p v-if="shownError" id="register-error" class="alert alert-error" role="alert">
+        <i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i><span>{{ t(shownError) }}</span>
       </p>
 
       <button class="btn btn-blue" type="submit" :disabled="loading">

@@ -24,7 +24,7 @@ const errorMsgKey = computed(() => {
   <section class="card glass-panel">
     <div>
       <h1>{{ t('login.heading') }}</h1>
-      <p class="muted">{{ t('login.soon') }}</p>
+      <p class="muted card-sub">{{ t('login.soon') }}</p>
     </div>
 
     <p v-if="errorMsgKey" class="alert alert-error" role="alert">

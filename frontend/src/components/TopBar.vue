@@ -26,7 +26,7 @@ function onToggleA11y() {
     </div>
 
     <!-- Modalità alta accessibilità, disponibile in ogni momento (RNF9) -->
-    <button type="button" class="a11y-toggle" :aria-pressed="a11yOn" @click="onToggleA11y">
+    <button type="button" class="a11y-toggle" :aria-pressed="a11yOn" :aria-label="t('a11y.toggle')" @click="onToggleA11y">
       <i class="fa-solid fa-universal-access" aria-hidden="true"></i>
       <span>{{ t('a11y.toggle') }}</span>
     </button>

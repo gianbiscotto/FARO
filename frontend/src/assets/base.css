@@ -48,19 +48,23 @@ a { color: var(--accent); }
   background: radial-gradient(circle, rgba(0, 240, 255, 0.28) 0%, transparent 65%);
 }
 
-/* ---------- Layout della pagina ---------- */
+/* ---------- Layout della pagina ----------
+   Come GallSimbo: tutto in una schermata, senza scorrere.
+   Telefono: titolo "Faro" sopra il riquadro. Computer (≥ 900 px): Faro a sinistra, riquadro a destra.
+   Se lo spazio non basta (es. testo ingrandito) la pagina può comunque scorrere: mai contenuti tagliati. */
 .page {
   min-height: 100vh;
+  min-height: 100dvh;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 32px 16px;
-  gap: 20px;
+  gap: 14px;
+  padding: 72px 16px 16px;        /* sopra: spazio per i pulsanti fissi in alto */
 }
-main { width: 100%; max-width: 28rem; }
+main { width: 100%; max-width: 26rem; }
 
-.brand { text-align: center; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.brand { text-align: center; display: flex; flex-direction: column; align-items: center; gap: 6px; }
 .badge {
   display: inline-flex; align-items: center; gap: 8px;
   padding: 4px 14px; border-radius: 999px;
@@ -68,8 +72,28 @@ main { width: 100%; max-width: 28rem; }
   border: 1px solid rgba(0, 240, 255, 0.4);
   color: var(--accent); font-size: 0.75rem; font-weight: 600;
 }
-.brand-title { font-size: 2.5rem; font-weight: 900; letter-spacing: -0.02em; }
-.brand-tagline { color: var(--text-2); font-weight: 300; }
+.brand-title { font-size: 2.25rem; font-weight: 900; letter-spacing: -0.02em; line-height: 1; }
+.brand-tagline { color: var(--text-2); font-weight: 300; font-size: 1.05rem; }
+.brand-desc { color: var(--muted); font-size: 0.875rem; max-width: 28rem; line-height: 1.5; }
+
+/* Telefono: solo il titolo, badge e frasi nascosti per stare in una schermata */
+@media (max-width: 899px) {
+  .brand .badge, .brand-tagline, .brand-desc, .hide-small { display: none; }
+}
+
+/* Computer: due colonne */
+@media (min-width: 900px) {
+  .page {
+    flex-direction: row;
+    justify-content: center;
+    gap: 64px;
+    padding: 72px 48px 24px;
+  }
+  .brand { align-items: flex-start; text-align: left; gap: 16px; flex: 0 1 28rem; }
+  .brand-title { font-size: 4rem; }
+  .brand-tagline { font-size: 1.25rem; }
+  main { flex: 0 1 26rem; }
+}
 
 /* ---------- Pannello vetro ---------- */
 .glass-panel {
@@ -87,10 +111,10 @@ main { width: 100%; max-width: 28rem; }
 
 .card {
   border-radius: 1.5rem;
-  padding: 2rem 1.75rem;
+  padding: 1.75rem 1.75rem;
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 12px;
 }
 .card h1 { font-size: 1.5rem; font-weight: 700; }
 .card.center { text-align: center; align-items: center; }
@@ -109,8 +133,8 @@ main { width: 100%; max-width: 28rem; }
 .icon-circle.ko { background: rgba(255, 59, 92, 0.18); border-color: rgba(255, 59, 92, 0.6); color: var(--red); }
 
 /* ---------- Form ---------- */
-form { display: flex; flex-direction: column; gap: 4px; width: 100%; text-align: left; }
-label { font-size: 0.8rem; font-weight: 600; color: var(--text-2); margin-top: 6px; }
+form { display: flex; flex-direction: column; gap: 10px; width: 100%; text-align: left; }
+label { font-size: 0.8rem; font-weight: 600; color: var(--text-2); margin-bottom: -4px; }
 
 .field { position: relative; }
 .field > .fa-solid,
@@ -150,7 +174,7 @@ label { font-size: 0.8rem; font-weight: 600; color: var(--text-2); margin-top: 6
 /* Checkbox del consenso: la casella vera è nascosta, si vede il riquadro disegnato */
 .consent {
   display: flex; align-items: center; gap: 12px;
-  margin-top: 10px; padding: 0.85rem; border-radius: 1rem;
+  margin: 0; padding: 0.7rem 0.85rem; border-radius: 1rem;
   cursor: pointer; box-shadow: none;
 }
 .consent:hover { border-color: var(--accent); }
@@ -199,7 +223,7 @@ label { font-size: 0.8rem; font-weight: 600; color: var(--text-2); margin-top: 6
 .btn:disabled { opacity: 0.6; cursor: wait; transform: none; }
 
 .btn-blue {
-  margin-top: 10px;
+  margin-top: 4px;
   color: #fff;
   background: linear-gradient(135deg, var(--accent) 0%, var(--blue) 100%);
   box-shadow: 0 4px 18px rgba(0, 240, 255, 0.4);
@@ -246,9 +270,11 @@ label { font-size: 0.8rem; font-weight: 600; color: var(--text-2); margin-top: 6
 
 /* ---------- Barra in alto: lingua + modalità accessibile ---------- */
 .top-bar {
-  width: 100%; max-width: 28rem;
+  position: fixed; top: 12px; left: 12px; right: 12px; z-index: 100;
   display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  pointer-events: none;            /* la barra è trasparente: si cliccano solo i pulsanti */
 }
+.top-bar > * { pointer-events: auto; }
 .lang-switch {
   display: flex; gap: 4px; padding: 4px; border-radius: 999px;
   background: rgba(10, 20, 45, 0.45);
@@ -300,7 +326,29 @@ main:focus { outline: none; }
   *, *::before, *::after { transition: none !important; animation: none !important; }
 }
 
-@media (max-width: 480px) {
-  .card { padding: 1.5rem 1.25rem; }
-  .brand-title { font-size: 2rem; }
+/* Telefono: riquadro più compatto e testi secondari nascosti */
+@media (max-width: 899px) {
+  .card { padding: 1.25rem 1.1rem; gap: 10px; }
+  .card h1 { font-size: 1.3rem; }
+  .card-sub { display: none; }
+}
+@media (max-width: 380px) {
+  .a11y-toggle span { display: none; }   /* schermi molto stretti: resta solo l'icona (con nome per screen reader) */
+}
+
+/* Consenso non spuntato quando si prova a registrarsi: bordo rosso */
+.consent:has(.consent-input[aria-invalid="true"]) { border-color: var(--red); }
+
+/* Schermi bassi (telefoni piccoli, portatili 720 px): tutto più compatto per non dover scorrere */
+@media (max-height: 820px) {
+  .page { padding-top: 64px; padding-bottom: 10px; gap: 10px; }
+  .card { padding: 1.1rem 1.25rem; gap: 8px; }
+  .card h1 { font-size: 1.25rem; }
+  .card-sub { display: none; }
+  form { gap: 8px; }
+  .glass-input { padding-top: 0.6rem; padding-bottom: 0.6rem; }
+  .btn { padding-top: 0.65rem; padding-bottom: 0.65rem; }
+  .consent { padding: 0.55rem 0.75rem; }
+  .card-footer { padding-top: 8px; }
+  .alert { padding: 0.55rem 0.75rem; }
 }

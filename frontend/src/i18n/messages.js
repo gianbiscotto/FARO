@@ -10,6 +10,7 @@ export default {
 
     'brand.badge': 'Navigazione Pedonale Sicura',
     'brand.tagline': 'Cammina sicuro, scegli il percorso giusto.',
+    'brand.desc': 'Mappatura in tempo reale dei percorsi illuminati, segnalazione pericoli della community e navigazione assistita intelligente per i tuoi spostamenti a piedi.',
 
     'reg.heading': 'Crea il tuo account',
     'reg.sub': 'Registrati con email e password o continua con Google.',
@@ -85,6 +86,7 @@ export default {
 
     'brand.badge': 'Safe Pedestrian Navigation',
     'brand.tagline': 'Walk safe, choose the right route.',
+    'brand.desc': 'Real-time mapping of lit routes, community hazard reports and smart assisted navigation for your trips on foot.',
 
     'reg.heading': 'Create your account',
     'reg.sub': 'Sign up with email and password or continue with Google.',
@@ -160,6 +162,7 @@ export default {
 
     'brand.badge': 'Sichere Fußgängernavigation',
     'brand.tagline': 'Geh sicher, wähle die richtige Route.',
+    'brand.desc': 'Echtzeit-Karte beleuchteter Wege, Gefahrenmeldungen der Community und intelligente Navigation für deine Wege zu Fuß.',
 
     'reg.heading': 'Erstelle dein Konto',
     'reg.sub': 'Registriere dich mit E-Mail und Passwort oder fahre mit Google fort.',

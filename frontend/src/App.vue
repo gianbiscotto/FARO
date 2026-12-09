@@ -14,6 +14,7 @@ import TopBar from '@/components/TopBar.vue'
       <span class="badge"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i> {{ t('brand.badge') }}</span>
       <span class="brand-title">Faro</span>
       <span class="brand-tagline">{{ t('brand.tagline') }}</span>
+      <span class="brand-desc">{{ t('brand.desc') }}</span>
     </header>
     <main id="main-content" tabindex="-1">
       <RouterView />
