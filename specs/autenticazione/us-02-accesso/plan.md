@@ -36,15 +36,15 @@ I seguenti test unitari e di integrazione devono essere creati ed eseguiti prima
 
 ### Fase 1: Database & Migrazioni DDL
 *Estensione dello schema PostgreSQL tramite migrazione incrementale e script CLI.*
-- [ ] **Task 1.1**: Creare lo script di migrazione `src/db/migrations/002_add_auth_login_fields.sql`:
+- [x] **Task 1.1**: Creare lo script di migrazione `src/db/migrations/002_add_auth_login_fields.sql`:
   - `ALTER TABLE users ADD COLUMN token_version INT NOT NULL DEFAULT 1`
   - `ALTER TABLE users ADD COLUMN failed_login_attempts INT NOT NULL DEFAULT 0`
   - `ALTER TABLE users ADD COLUMN last_login_at TIMESTAMP WITH TIME ZONE NULL`
   - `ALTER TABLE users ADD COLUMN password_changed_at TIMESTAMP WITH TIME ZONE NULL`
   - `CREATE INDEX idx_users_login_lookup ON users (LOWER(email), status)`
   - `CREATE TABLE auth_audit_logs (...)`
-- [ ] **Task 1.2**: Aggiornare il runner `src/db/migrate.js` per eseguire ordinatamente le migrazioni `001` e `002` sia in locale che prima dell'avvio della suite di test.
-- [ ] **Task 1.3**: Creare lo script CLI di provisioning operatore `scripts/provisionOperator.js` (eseguibile via `npm run db:provision:operator`), con generazione password temporanea crittografica conforme ai criteri di complessità e inserimento utente con `role = 'operator'` e `must_change_password = true`. Parametri obbligatori `--email` e `--nickname` (stesse regole di validazione e unicità di US-01).
+- [x] **Task 1.2**: Aggiornare il runner `src/db/migrate.js` per eseguire ordinatamente le migrazioni `001` e `002` sia in locale che prima dell'avvio della suite di test.
+- [x] **Task 1.3**: Creare lo script CLI di provisioning operatore `scripts/provisionOperator.js` (eseguibile via `npm run db:provision:operator`), con generazione password temporanea crittografica conforme ai criteri di complessità e inserimento utente con `role = 'operator'` e `must_change_password = true`. Parametri obbligatori `--email` e `--nickname` (stesse regole di validazione e unicità di US-01).
 
 ---
 

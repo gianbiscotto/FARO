@@ -13,13 +13,14 @@ class UserRepository {
     status = 'pending_verification',
     authProvider = 'local',
     googleId = null,
+    mustChangePassword = false,
   }, db = this.pool) {
     const query = `
-      INSERT INTO users (nickname, email, password_hash, role, status, auth_provider, google_id)
-      VALUES ($1, $2, $3, $4, $5, $6, $7)
+      INSERT INTO users (nickname, email, password_hash, role, status, auth_provider, google_id, must_change_password)
+      VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
       RETURNING *;
     `;
-    const values = [nickname, email, passwordHash, role, status, authProvider, googleId];
+    const values = [nickname, email, passwordHash, role, status, authProvider, googleId, mustChangePassword];
     const res = await db.query(query, values);
     return res.rows[0];
   }

@@ -16,7 +16,7 @@ async function setupTestDb() {
 async function cleanDb() {
   resetRateLimiters();
   try {
-    await pool.query('TRUNCATE TABLE email_verification_tokens, users CASCADE;');
+    await pool.query('TRUNCATE TABLE email_verification_tokens, auth_audit_logs, users CASCADE;');
   } catch (err) {
     // 42P01 indica "relation does not exist" in PostgreSQL
     if (err.code !== '42P01') {
