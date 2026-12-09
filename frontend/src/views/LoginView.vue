@@ -20,13 +20,21 @@ const errorMessage = computed(() => {
 </script>
 
 <template>
-  <section class="card">
-    <h1>Accedi</h1>
-    <p v-if="errorMessage" class="status-error" role="alert">{{ errorMessage }}</p>
-    <p class="muted">L'accesso con email e password sarà disponibile con US-02.</p>
-    <GoogleButton />
-    <p class="muted small">
-      Non hai un account? <RouterLink to="/auth/register">Registrati</RouterLink>
+  <section class="card glass-panel">
+    <div>
+      <h1>Accedi</h1>
+      <p class="muted">L'accesso con email e password sarà disponibile con US-02.</p>
+    </div>
+
+    <p v-if="errorMessage" class="alert alert-error" role="alert">
+      <i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i><span>{{ errorMessage }}</span>
     </p>
+
+    <GoogleButton />
+
+    <div class="card-footer">
+      <span>Non hai un account?</span>
+      <RouterLink to="/auth/register" class="btn btn-outline">Crea account</RouterLink>
+    </div>
   </section>
 </template>

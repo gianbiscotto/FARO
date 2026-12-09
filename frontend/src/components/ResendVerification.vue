@@ -27,13 +27,21 @@ async function resend() {
 </script>
 
 <template>
-  <form class="resend" novalidate @submit.prevent="resend">
+  <form novalidate @submit.prevent="resend">
     <label for="resend-email">Email usata per la registrazione</label>
-    <input id="resend-email" v-model="email" type="email" autocomplete="email" />
-    <button class="button-secondary" type="submit" :disabled="loading">
+    <div class="field">
+      <i class="fa-regular fa-envelope" aria-hidden="true"></i>
+      <input id="resend-email" v-model="email" class="glass-input" type="email" autocomplete="email" />
+    </div>
+    <button class="btn btn-blue" type="submit" :disabled="loading">
+      <span class="btn-dot"><i class="fa-solid fa-paper-plane" aria-hidden="true"></i></span>
       {{ loading ? 'Invio…' : 'Invia di nuovo il link' }}
     </button>
-    <p v-if="message" class="status-ok" role="status">{{ message }}</p>
-    <p v-if="errorMessage" class="status-error" role="alert">{{ errorMessage }}</p>
+    <p v-if="message" class="alert alert-ok" role="status">
+      <i class="fa-solid fa-circle-check" aria-hidden="true"></i><span>{{ message }}</span>
+    </p>
+    <p v-if="errorMessage" class="alert alert-error" role="alert">
+      <i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i><span>{{ errorMessage }}</span>
+    </p>
   </form>
 </template>

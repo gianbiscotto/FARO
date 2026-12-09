@@ -31,24 +31,33 @@ async function confirm() {
 </script>
 
 <template>
-  <section class="card">
+  <section class="card center glass-panel">
     <template v-if="state === 'ready' || state === 'loading'">
+      <div class="icon-circle"><i class="fa-regular fa-envelope-open" aria-hidden="true"></i></div>
       <h1>Conferma la tua email</h1>
       <p class="muted">Premi il pulsante per attivare il tuo account Faro.</p>
-      <button class="button-primary" type="button" :disabled="state === 'loading'" @click="confirm">
+      <button class="btn btn-blue" type="button" :disabled="state === 'loading'" @click="confirm">
+        <span class="btn-dot"><i class="fa-solid fa-check" aria-hidden="true"></i></span>
         {{ state === 'loading' ? 'Verifica in corso…' : 'Conferma email' }}
       </button>
     </template>
 
     <template v-else-if="state === 'done'">
+      <div class="icon-circle ok"><i class="fa-solid fa-check" aria-hidden="true"></i></div>
       <h1>Account attivato</h1>
-      <p class="status-ok" role="status">{{ message }}</p>
-      <RouterLink class="button-primary" to="/auth/login">Vai all'accesso</RouterLink>
+      <p class="muted" role="status">{{ message }}</p>
+      <RouterLink class="btn btn-blue" to="/auth/login">
+        <span class="btn-dot"><i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span>
+        Vai all'accesso
+      </RouterLink>
     </template>
 
     <template v-else>
+      <div class="icon-circle ko"><i class="fa-solid fa-xmark" aria-hidden="true"></i></div>
       <h1>Verifica non riuscita</h1>
-      <p class="status-error" role="alert">{{ message }}</p>
+      <p class="alert alert-error" role="alert">
+        <i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i><span>{{ message }}</span>
+      </p>
       <p class="muted">Inserisci la tua email per ricevere un nuovo link.</p>
       <ResendVerification />
     </template>
