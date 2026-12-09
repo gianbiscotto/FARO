@@ -107,8 +107,18 @@ function validateResendPayload(payload = {}) {
   return { valid: true };
 }
 
+function validateLoginPayload(payload = {}) {
+  return { valid: false };
+}
+
+function validateChangePasswordPayload(payload = {}) {
+  return { valid: false };
+}
+
 module.exports = {
   validateRegisterPayload,
   validateVerifyEmailPayload,
   validateResendPayload,
+  validateLoginPayload,
+  validateChangePasswordPayload,
 };

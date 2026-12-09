@@ -2,6 +2,8 @@ const {
   validateRegisterPayload,
   validateVerifyEmailPayload,
   validateResendPayload,
+  validateLoginPayload,
+  validateChangePasswordPayload,
 } = require('../../../src/validators/authValidators');
 
 describe('T01 - Validazione formato credenziali e payload di autenticazione (AC-US01-02)', () => {
@@ -112,6 +114,81 @@ describe('T01 - Validazione formato credenziali e payload di autenticazione (AC-
         expect(result.valid).toBe(false);
         expect(result.errorCode).toBe('VALIDATION_ERROR');
       }
+    });
+  });
+
+  describe('T02 - Validazione payload login e cambio password (AC-US02-01, AC-US02-05)', () => {
+    describe('validateLoginPayload', () => {
+      test('accetta payload di login conforme', () => {
+        const result = validateLoginPayload({
+          email: 'mario.rossi@example.com',
+          password: 'Password123!',
+        });
+        expect(result.valid).toBe(true);
+      });
+
+      test('rigetta email mancante o non conforme RFC 5322 con codice VALIDATION_ERROR', () => {
+        const invalid = [undefined, null, '', 'no-at', 'bad..dots@domain.com'];
+        for (const email of invalid) {
+          const res = validateLoginPayload({ email, password: 'Password123!' });
+          expect(res.valid).toBe(false);
+          expect(res.errorCode).toBe('VALIDATION_ERROR');
+          expect(res.errors.some((e) => e.field === 'email')).toBe(true);
+        }
+      });
+
+      test('rigetta password mancante con codice VALIDATION_ERROR', () => {
+        const invalid = [undefined, null, '', '   '];
+        for (const password of invalid) {
+          const res = validateLoginPayload({ email: 'mario.rossi@example.com', password });
+          expect(res.valid).toBe(false);
+          expect(res.errorCode).toBe('VALIDATION_ERROR');
+          expect(res.errors.some((e) => e.field === 'password')).toBe(true);
+        }
+      });
+    });
+
+    describe('validateChangePasswordPayload', () => {
+      test('accetta payload valido con password nuova conforme e differente da quella attuale', () => {
+        const result = validateChangePasswordPayload({
+          currentPassword: 'OldPassword123!',
+          newPassword: 'NewPassword123!',
+        });
+        expect(result.valid).toBe(true);
+      });
+
+      test('rigetta currentPassword mancante', () => {
+        const res = validateChangePasswordPayload({
+          currentPassword: '',
+          newPassword: 'NewPassword123!',
+        });
+        expect(res.valid).toBe(false);
+        expect(res.errorCode).toBe('VALIDATION_ERROR');
+        expect(res.errors.some((e) => e.field === 'currentPassword')).toBe(true);
+      });
+
+      test('rigetta newPassword debole non conforme alla policy di complessità', () => {
+        const weak = ['short1!', 'nouppercase1!', 'NOLOWERCASE1!', 'NoNumber!', 'NoSymbol123'];
+        for (const newPassword of weak) {
+          const res = validateChangePasswordPayload({
+            currentPassword: 'CurrentPass123!',
+            newPassword,
+          });
+          expect(res.valid).toBe(false);
+          expect(res.errorCode).toBe('VALIDATION_ERROR');
+          expect(res.errors.some((e) => e.field === 'newPassword')).toBe(true);
+        }
+      });
+
+      test('rigetta nuova password coincidente con quella attuale (currentPassword === newPassword)', () => {
+        const res = validateChangePasswordPayload({
+          currentPassword: 'SamePassword123!',
+          newPassword: 'SamePassword123!',
+        });
+        expect(res.valid).toBe(false);
+        expect(res.errorCode).toBe('VALIDATION_ERROR');
+        expect(res.errors.some((e) => e.field === 'newPassword')).toBe(true);
+      });
     });
   });
 });

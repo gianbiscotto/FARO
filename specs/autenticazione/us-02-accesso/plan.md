@@ -50,18 +50,18 @@ I seguenti test unitari e di integrazione devono essere creati ed eseguiti prima
 
 ### Fase 2: Scrittura Test TDD (Fase RED)
 *Tutti i test vengono implementati ed eseguiti verificando che falliscano per assenza di codice (RED).*
-- [ ] **Task 2.1**: Creare `tests/unit/services/jwtService.test.js` (T01).
-- [ ] **Task 2.2**: Estendere `tests/unit/validators/authValidators.test.js` con i test di validazione login e change-password (T02).
-- [ ] **Task 2.3**: Creare `tests/unit/middlewares/authMiddleware.test.js` (T03).
-- [ ] **Task 2.4**: Creare `tests/unit/middlewares/rbacMiddleware.test.js` (T04).
-- [ ] **Task 2.5**: Creare `tests/integration/auth/login.test.js` (T05, T06, T07, T08).
-- [ ] **Task 2.6**: Creare `tests/integration/auth/changePassword.test.js` (T09).
-- [ ] **Task 2.7**: Creare `tests/integration/auth/googleOAuthLogin.test.js` (T10).
-- [ ] **Task 2.8**: Creare `tests/integration/auth/me.test.js` (T11).
-- [ ] **Task 2.9**: Creare `tests/integration/auth/rbac.test.js` (T12).
-- [ ] **Task 2.10**: Creare `tests/integration/auth/logout.test.js` (T13).
-- [ ] **Task 2.11**: Creare `tests/integration/auth/loginRateLimit.test.js` (T14).
-- [ ] **Task 2.12**: Creare `tests/unit/scripts/provisionOperator.test.js` (T15).
+- [x] **Task 2.1**: Creare `tests/unit/services/jwtService.test.js` (T01).
+- [x] **Task 2.2**: Estendere `tests/unit/validators/authValidators.test.js` con i test di validazione login e change-password (T02).
+- [x] **Task 2.3**: Creare `tests/unit/middlewares/authMiddleware.test.js` (T03).
+- [x] **Task 2.4**: Creare `tests/unit/middlewares/rbacMiddleware.test.js` (T04).
+- [x] **Task 2.5**: Creare `tests/integration/auth/login.test.js` (T05, T06, T07, T08).
+- [x] **Task 2.6**: Creare `tests/integration/auth/changePassword.test.js` (T09).
+- [x] **Task 2.7**: Creare `tests/integration/auth/googleOAuthLogin.test.js` (T10).
+- [x] **Task 2.8**: Creare `tests/integration/auth/me.test.js` (T11).
+- [x] **Task 2.9**: Creare `tests/integration/auth/rbac.test.js` (T12).
+- [x] **Task 2.10**: Creare `tests/integration/auth/logout.test.js` (T13).
+- [x] **Task 2.11**: Creare `tests/integration/auth/loginRateLimit.test.js` (T14).
+- [x] **Task 2.12**: Creare `tests/unit/scripts/provisionOperator.test.js` (T15).
 
 ---
 
