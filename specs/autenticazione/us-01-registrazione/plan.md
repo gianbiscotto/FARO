@@ -35,28 +35,28 @@ I seguenti test unitari e di integrazione devono essere creati ed eseguiti prima
 
 ### Fase 0: Setup Iniziale e Scaffolding del Progetto
 *Predisposizione dell'ambiente runtime, dipendenze e configurazione database/test.*
-- [ ] **Task 0.1**: Inizializzare `package.json` con dipendenze di produzione (`express@^5.0.0`, `pg`, `bcrypt`, `jsonwebtoken`, `dotenv`, `express-rate-limit`, `cookie-parser`, `cors`, `nodemailer`, `google-auth-library`) e di sviluppo (`jest`, `supertest`, `eslint`).
-- [ ] **Task 0.2**: Creare file di configurazione ambiente `.env.example` e loader validato `src/config/env.js`.
-- [ ] **Task 0.3**: Configurare Jest (`jest.config.js`) e helper di connessione/pulizia DB di test (`tests/helpers/testDb.js`).
-- [ ] **Task 0.4**: Configurare il pool di connessione PostgreSQL in `src/config/db.js` con driver nativo `pg`.
+- [x] **Task 0.1**: Inizializzare `package.json` con dipendenze di produzione (`express@^5.0.0`, `pg`, `bcrypt`, `jsonwebtoken`, `dotenv`, `express-rate-limit`, `cookie-parser`, `cors`, `nodemailer`, `google-auth-library`) e di sviluppo (`jest`, `supertest`, `eslint`).
+- [x] **Task 0.2**: Creare file di configurazione ambiente `.env.example` e loader validato `src/config/env.js`.
+- [x] **Task 0.3**: Configurare Jest (`jest.config.js`) e helper di connessione/pulizia DB di test (`tests/helpers/testDb.js`).
+- [x] **Task 0.4**: Configurare il pool di connessione PostgreSQL in `src/config/db.js` con driver nativo `pg`.
 
 ### Fase 1: Database & Migrazioni DDL
-- [ ] **Task 1.1**: Creare script SQL `src/db/migrations/001_create_users_and_tokens.sql` (tabelle `users`, `email_verification_tokens`, estensione `pgcrypto`, vincoli `CHECK`, indici lower-case `uq_users_email_lower`, `uq_users_nickname_lower`, indice univoco parziale `uq_users_google_id`).
-- [ ] **Task 1.2**: Creare runner migrazioni `src/db/migrate.js` per inizializzare il DB sia in sviluppo che nella suite di test.
+- [x] **Task 1.1**: Creare script SQL `src/db/migrations/001_create_users_and_tokens.sql` (tabelle `users`, `email_verification_tokens`, estensione `pgcrypto`, vincoli `CHECK`, indici lower-case `uq_users_email_lower`, `uq_users_nickname_lower`, indice univoco parziale `uq_users_google_id`).
+- [x] **Task 1.2**: Creare runner migrazioni `src/db/migrate.js` per inizializzare il DB sia in sviluppo che nella suite di test.
 
 ### Fase 2: Scrittura Test TDD (Fase RED)
-- [ ] **Task 2.1**: Creare `tests/unit/validators/authValidators.test.js` (T01).
-- [ ] **Task 2.2**: Creare `tests/unit/services/passwordService.test.js` (T02).
-- [ ] **Task 2.3**: Creare `tests/unit/services/tokenService.test.js` (T03).
-- [ ] **Task 2.4**: Creare `tests/unit/services/emailService.test.js` (T04).
-- [ ] **Task 2.5**: Creare `tests/integration/auth/register.test.js` (T05, T06, T07).
-- [ ] **Task 2.6**: Creare `tests/integration/auth/verifyEmail.test.js` (T08, T09).
-- [ ] **Task 2.7**: Creare `tests/integration/auth/resendVerification.test.js` (T10).
-- [ ] **Task 2.8**: Creare `tests/integration/auth/googleOAuth.test.js` (T11, T12, T13).
-- [ ] **Task 2.9**: Creare `tests/integration/auth/rateLimit.test.js` (T14).
+- [x] **Task 2.1**: Creare `tests/unit/validators/authValidators.test.js` (T01).
+- [x] **Task 2.2**: Creare `tests/unit/services/passwordService.test.js` (T02).
+- [x] **Task 2.3**: Creare `tests/unit/services/tokenService.test.js` (T03).
+- [x] **Task 2.4**: Creare `tests/unit/services/emailService.test.js` (T04).
+- [x] **Task 2.5**: Creare `tests/integration/auth/register.test.js` (T05, T06, T07).
+- [x] **Task 2.6**: Creare `tests/integration/auth/verifyEmail.test.js` (T08, T09).
+- [x] **Task 2.7**: Creare `tests/integration/auth/resendVerification.test.js` (T10).
+- [x] **Task 2.8**: Creare `tests/integration/auth/googleOAuth.test.js` (T11, T12, T13).
+- [x] **Task 2.9**: Creare `tests/integration/auth/rateLimit.test.js` (T14).
 
 ### Fase 3: Repository Pattern (Accesso Dati con `pg` senza ORM)
-- [ ] **Task 3.1**: Creare `src/repositories/userRepository.js` con query parametrizzate:
+- [x] **Task 3.1**: Creare `src/repositories/userRepository.js` con query parametrizzate:
   - `createUser({ nickname, email, passwordHash, role, status, authProvider, googleId })`
   - `findByEmail(email)` (LOWER case)
   - `findByNickname(nickname)` (LOWER case)
@@ -65,33 +65,33 @@ I seguenti test unitari e di integrazione devono essere creati ed eseguiti prima
   - `updateStatus(id, status)`
   - `linkGoogleAccount(id, googleId)` (account `active`: associa `google_id`, `auth_provider` invariato)
   - `promotePendingToGoogle(id, googleId)` (transazione: `status='active'`, `auth_provider='google'`, `password_hash=NULL`, `google_id`)
-- [ ] **Task 3.2**: Creare `src/repositories/tokenRepository.js`:
+- [x] **Task 3.2**: Creare `src/repositories/tokenRepository.js`:
   - `createEmailVerificationToken({ userId, tokenHash, expiresAt })`
   - `findValidToken(tokenHash)` (filtro su `consumed_at IS NULL` e check scadenza)
   - `markTokenConsumed(tokenId)`
   - `invalidatePendingTokensForUser(userId)`
 
 ### Fase 4: Servizi di Dominio e Logica Applicativa
-- [ ] **Task 4.1**: Creare `src/services/passwordService.js` (hashing con bcrypt cost factor 12 e verifica).
-- [ ] **Task 4.2**: Creare `src/services/tokenService.js` (generatore token random 32 byte e hashing SHA-256).
-- [ ] **Task 4.3**: Creare `src/services/emailService.js` (invio email di conferma con link frontend; supporto mock per test).
-- [ ] **Task 4.4**: Creare `src/services/nicknameService.js` (sanificazione e generazione nickname univoco per utenti Google SSO: base sanificata + suffisso casuale a 4 caratteri esadecimali per prevenire collisioni su `uq_users_nickname_lower`).
-- [ ] **Task 4.5**: Creare `src/services/googleAuthService.js` (generazione URL autorizzazione con state CSRF, scambio authorization code e recupero profilo utente).
-- [ ] **Task 4.6**: Creare `src/services/authService.js` (orchestrazione logica di registrazione locale, verifica token, reinoltro e callback Google SSO con account linking: `active` → `linkGoogleAccount`; `pending_verification` → `promotePendingToGoogle` + `invalidatePendingTokensForUser`).
+- [x] **Task 4.1**: Creare `src/services/passwordService.js` (hashing con bcrypt cost factor 12 e verifica).
+- [x] **Task 4.2**: Creare `src/services/tokenService.js` (generatore token random 32 byte e hashing SHA-256).
+- [x] **Task 4.3**: Creare `src/services/emailService.js` (invio email di conferma con link frontend; supporto mock per test).
+- [x] **Task 4.4**: Creare `src/services/nicknameService.js` (sanificazione e generazione nickname univoco per utenti Google SSO: base sanificata + suffisso casuale a 4 caratteri esadecimali per prevenire collisioni su `uq_users_nickname_lower`).
+- [x] **Task 4.5**: Creare `src/services/googleAuthService.js` (generazione URL autorizzazione con state CSRF, scambio authorization code e recupero profilo utente).
+- [x] **Task 4.6**: Creare `src/services/authService.js` (orchestrazione logica di registrazione locale, verifica token, reinoltro e callback Google SSO con account linking: `active` → `linkGoogleAccount`; `pending_verification` → `promotePendingToGoogle` + `invalidatePendingTokensForUser`).
 
 ### Fase 5: Middleware di Validazione, Sicurezza e Rate Limiting
-- [ ] **Task 5.1**: Creare `src/middlewares/validationMiddleware.js` (validazione schema e sanitizzazione body per register, verify-email e resend).
-- [ ] **Task 5.2**: Creare `src/middlewares/rateLimiterMiddleware.js` (policy rate limit su `/api/auth/register` e `/api/auth/resend-verification`).
-- [ ] **Task 5.3**: Creare `src/middlewares/errorHandlerMiddleware.js` (formattazione uniforme risposte di errore JSON `{ success: false, error: { code, message, details } }`).
+- [x] **Task 5.1**: Creare `src/middlewares/validationMiddleware.js` (validazione schema e sanitizzazione body per register, verify-email e resend).
+- [x] **Task 5.2**: Creare `src/middlewares/rateLimiterMiddleware.js` (policy rate limit su `/api/auth/register` e `/api/auth/resend-verification`).
+- [x] **Task 5.3**: Creare `src/middlewares/errorHandlerMiddleware.js` (formattazione uniforme risposte di errore JSON `{ success: false, error: { code, message, details } }`).
 
 ### Fase 6: Controller e Route Express
-- [ ] **Task 6.1**: Creare `src/controllers/authController.js` (`register`, `verifyEmail`, `resendVerification`, `googleRedirect`, `googleCallback`).
-- [ ] **Task 6.2**: Creare `src/routes/authRoutes.js` (collegamento route, middleware specifici e controller).
-- [ ] **Task 6.3**: Creare `src/app.js` (configurazione Express 5, parser JSON, cookie parser, CORS, router e error handler) e `src/server.js` (avvio server).
+- [x] **Task 6.1**: Creare `src/controllers/authController.js` (`register`, `verifyEmail`, `resendVerification`, `googleRedirect`, `googleCallback`).
+- [x] **Task 6.2**: Creare `src/routes/authRoutes.js` (collegamento route, middleware specifici e controller).
+- [x] **Task 6.3**: Creare `src/app.js` (configurazione Express 5, parser JSON, cookie parser, CORS, router e error handler) e `src/server.js` (avvio server).
 
 ### Fase 7: Collaudo e Rifinitura (Fase GREEN & Refactor)
-- [ ] **Task 7.1**: Esecuzione della suite completa `npm test` verificando il superamento al 100% di tutti i 14 test (T01 - T14).
-- [ ] **Task 7.2**: Verifica finale di conformità non funzionale (protezione anti-enumerazione, cookie HTTP-only `SameSite=Strict`, corretta emissione codici HTTP `201`, `400`, `409`, `410`, `429`).
+- [x] **Task 7.1**: Esecuzione della suite completa `npm test` verificando il superamento al 100% di tutti i 14 test (T01 - T14).
+- [x] **Task 7.2**: Verifica finale di conformità non funzionale (protezione anti-enumerazione, cookie HTTP-only `SameSite=Strict`, corretta emissione codici HTTP `201`, `400`, `409`, `410`, `429`).
 
 ---
 

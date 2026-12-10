@@ -1,0 +1,354 @@
+/* ==========================================================
+   FARO - Stile (ripreso da GallSimbo / mockup Figma V4)
+   Glassmorphism: pannelli semi-trasparenti sopra bagliori colorati.
+   Niente Tailwind: solo CSS, con i colori del brand come variabili.
+   ========================================================== */
+:root {
+  --bg: #050a15;
+  --accent: #00f0ff;
+  --blue: #0066ff;
+  --red: #ff3b5c;
+  --green: #00e676;
+  --text: #ffffff;
+  --text-2: #e3eafa;
+  --muted: #c3cee6;
+  --border-soft: rgba(255, 255, 255, 0.14);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  min-height: 100vh;
+  font-family: 'Inter', system-ui, sans-serif;
+  color: var(--text);
+  background: linear-gradient(135deg, #060e20 0%, var(--bg) 50%, #02050b 100%);
+  -webkit-font-smoothing: antialiased;
+}
+
+a { color: var(--accent); }
+
+/* ---------- Bagliori colorati dietro i pannelli ---------- */
+.aurora-bg { position: relative; isolation: isolate; }
+.aurora-bg::before,
+.aurora-bg::after {
+  content: '';
+  position: fixed;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: -1;
+}
+.aurora-bg::before {
+  width: 65vmax; height: 65vmax;
+  top: -22vmax; left: -18vmax;
+  background: radial-gradient(circle, rgba(0, 102, 255, 0.55) 0%, transparent 65%);
+}
+.aurora-bg::after {
+  width: 60vmax; height: 60vmax;
+  bottom: -28vmax; right: -18vmax;
+  background: radial-gradient(circle, rgba(0, 240, 255, 0.28) 0%, transparent 65%);
+}
+
+/* ---------- Layout della pagina ----------
+   Come GallSimbo: tutto in una schermata, senza scorrere.
+   Telefono: titolo "Faro" sopra il riquadro. Computer (≥ 900 px): Faro a sinistra, riquadro a destra.
+   Se lo spazio non basta (es. testo ingrandito) la pagina può comunque scorrere: mai contenuti tagliati. */
+.page {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 72px 16px 16px;        /* sopra: spazio per i pulsanti fissi in alto */
+}
+main { width: 100%; max-width: 26rem; }
+
+.brand { text-align: center; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.badge {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 4px 14px; border-radius: 999px;
+  background: rgba(0, 102, 255, 0.2);
+  border: 1px solid rgba(0, 240, 255, 0.4);
+  color: var(--accent); font-size: 0.75rem; font-weight: 600;
+}
+.brand-title { font-size: 2.25rem; font-weight: 900; letter-spacing: -0.02em; line-height: 1; }
+.brand-tagline { color: var(--text-2); font-weight: 300; font-size: 1.05rem; }
+.brand-desc { color: var(--muted); font-size: 0.875rem; max-width: 28rem; line-height: 1.5; }
+
+/* Telefono: solo il titolo, badge e frasi nascosti per stare in una schermata */
+@media (max-width: 899px) {
+  .brand .badge, .brand-tagline, .brand-desc, .hide-small { display: none; }
+}
+
+/* Computer: due colonne */
+@media (min-width: 900px) {
+  .page {
+    flex-direction: row;
+    justify-content: center;
+    gap: 64px;
+    padding: 72px 48px 24px;
+  }
+  .brand { align-items: flex-start; text-align: left; gap: 16px; flex: 0 1 28rem; }
+  .brand-title { font-size: 4rem; }
+  .brand-tagline { font-size: 1.25rem; }
+  main { flex: 0 1 26rem; }
+}
+
+/* ---------- Pannello vetro ---------- */
+.glass-panel {
+  background:
+    linear-gradient(135deg, rgba(150, 195, 255, 0.26) 0%, rgba(255, 255, 255, 0.07) 40%, rgba(60, 110, 220, 0.14) 100%),
+    rgba(14, 28, 66, 0.52);
+  backdrop-filter: blur(28px) saturate(190%) brightness(1.1);
+  -webkit-backdrop-filter: blur(28px) saturate(190%) brightness(1.1);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-top-color: rgba(255, 255, 255, 0.5);
+  border-left-color: rgba(255, 255, 255, 0.38);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.75);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+}
+
+.card {
+  border-radius: 1.5rem;
+  padding: 1.75rem 1.75rem;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.card h1 { font-size: 1.5rem; font-weight: 700; }
+.card.center { text-align: center; align-items: center; }
+
+.muted { color: var(--muted); font-size: 0.875rem; line-height: 1.45; }
+
+/* Cerchio con icona (es. busta della email) */
+.icon-circle {
+  width: 3.5rem; height: 3.5rem; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  background: rgba(0, 102, 255, 0.3);
+  border: 1px solid rgba(0, 240, 255, 0.5);
+  color: var(--accent); font-size: 1.25rem;
+}
+.icon-circle.ok { background: rgba(0, 230, 118, 0.18); border-color: rgba(0, 230, 118, 0.6); color: var(--green); }
+.icon-circle.ko { background: rgba(255, 59, 92, 0.18); border-color: rgba(255, 59, 92, 0.6); color: var(--red); }
+
+/* ---------- Form ---------- */
+form { display: flex; flex-direction: column; gap: 10px; width: 100%; text-align: left; }
+label { font-size: 0.8rem; font-weight: 600; color: var(--text-2); margin-bottom: -4px; }
+
+.field { position: relative; }
+.field > .fa-solid,
+.field > .fa-regular {
+  position: absolute; left: 1rem; top: 50%; transform: translateY(-50%);
+  color: #9ca3af; font-size: 0.9rem; pointer-events: none;
+}
+
+.glass-input {
+  width: 100%;
+  padding: 0.8rem 1rem 0.8rem 2.75rem;
+  border-radius: 0.75rem;
+  font: inherit; font-size: 0.9375rem;
+  color: var(--text);
+  background: rgba(6, 12, 28, 0.45);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  transition: border-color 0.25s ease, box-shadow 0.25s ease;
+}
+.glass-input::placeholder { color: #8b97b3; }
+.glass-input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 14px rgba(0, 240, 255, 0.35); }
+.glass-input[aria-invalid="true"] { border-color: var(--red); }
+.field.has-toggle .glass-input { padding-right: 3rem; }
+
+/* Pulsante "occhio" della password */
+.pw-toggle {
+  position: absolute; right: 0.5rem; top: 50%; transform: translateY(-50%);
+  width: 2.25rem; height: 2.25rem; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  color: #9ca3af; background: transparent; border: 0; cursor: pointer;
+}
+.pw-toggle:hover { color: #fff; background: rgba(255, 255, 255, 0.08); }
+
+.field-error { color: #ff8fa3; font-size: 0.75rem; min-height: 1.1em; }
+
+/* Checkbox del consenso: la casella vera è nascosta, si vede il riquadro disegnato */
+.consent {
+  display: flex; align-items: center; gap: 12px;
+  margin: 0; padding: 0.7rem 0.85rem; border-radius: 1rem;
+  cursor: pointer; box-shadow: none;
+}
+.consent:hover { border-color: var(--accent); }
+.consent-input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.consent-box {
+  flex-shrink: 0; width: 1.5rem; height: 1.5rem; border-radius: 0.5rem;
+  display: flex; align-items: center; justify-content: center;
+  background: #111827; border: 1px solid #4b5563;
+  color: #fff; font-size: 0.75rem;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+.consent-box i { opacity: 0; transform: scale(0.6); transition: opacity 0.15s ease, transform 0.15s ease; }
+.consent-input:checked + .consent-box { background: var(--blue); border-color: var(--accent); }
+.consent-input:checked + .consent-box i { opacity: 1; transform: scale(1); }
+.consent-input:focus-visible + .consent-box { outline: 3px solid var(--accent); outline-offset: 2px; }
+.consent-text { font-size: 0.8125rem; font-weight: 400; color: var(--text-2); line-height: 1.35; }
+
+/* Riquadri di stato (errore / successo) */
+.alert {
+  display: flex; align-items: center; gap: 10px;
+  padding: 0.75rem; border-radius: 0.75rem;
+  font-size: 0.8125rem; text-align: left; width: 100%;
+}
+.alert-error {
+  background: rgba(69, 10, 10, 0.6);
+  border: 1px solid rgba(239, 68, 68, 0.4);
+  color: #ff8fa3;
+  box-shadow: 0 0 20px rgba(255, 59, 92, 0.35);
+}
+.alert-ok {
+  background: rgba(2, 44, 34, 0.6);
+  border: 1px solid rgba(0, 230, 118, 0.4);
+  color: #7cf5b4;
+}
+
+/* ---------- Pulsanti ---------- */
+.btn {
+  width: 100%;
+  display: flex; align-items: center; justify-content: center; gap: 12px;
+  padding: 0.85rem 1.5rem;
+  border-radius: 999px; border: 0;
+  font: inherit; font-size: 0.9375rem; font-weight: 700;
+  text-decoration: none; cursor: pointer;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+}
+.btn:disabled { opacity: 0.6; cursor: wait; transform: none; }
+
+.btn-blue {
+  margin-top: 4px;
+  color: #fff;
+  background: linear-gradient(135deg, var(--accent) 0%, var(--blue) 100%);
+  box-shadow: 0 4px 18px rgba(0, 240, 255, 0.4);
+}
+.btn-blue:hover { box-shadow: 0 6px 24px rgba(0, 240, 255, 0.6); transform: translateY(-1px); }
+.btn-blue:active { transform: translateY(1px); }
+/* Pallino scuro con l'icona dentro il pulsante, come nel mockup */
+.btn-dot {
+  width: 1.5rem; height: 1.5rem; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  background: rgba(0, 0, 0, 0.2); font-size: 0.75rem;
+}
+
+.btn-google { background: #fff; color: #111827; font-weight: 600; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3); }
+.btn-google:hover { background: #f3f4f6; }
+
+.btn-outline {
+  width: auto; padding: 0.5rem 1rem;
+  font-size: 0.8125rem; font-weight: 500; color: #fff;
+  background: transparent; border: 1px solid #4b5563;
+}
+.btn-outline:hover { border-color: var(--accent); background: rgba(255, 255, 255, 0.05); }
+
+.link-button {
+  background: none; border: 0; cursor: pointer;
+  color: var(--accent); text-decoration: underline;
+  font: inherit; font-size: 0.8125rem; padding: 4px;
+}
+
+/* Separatore "oppure" */
+.divider {
+  display: flex; align-items: center; gap: 12px;
+  color: #aebbd6; font-size: 0.75rem; font-weight: 600;
+  text-transform: uppercase; letter-spacing: 0.08em;
+}
+.divider::before, .divider::after { content: ''; flex: 1; border-top: 1px solid #1f2937; }
+
+/* Riga in fondo "Hai già un account? [Accedi]" */
+.card-footer {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding-top: 14px; border-top: 1px solid #1f2937;
+  font-size: 0.8125rem; color: var(--muted);
+}
+
+/* ---------- Barra in alto: lingua + modalità accessibile ---------- */
+.top-bar {
+  position: fixed; top: 12px; left: 12px; right: 12px; z-index: 100;
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  pointer-events: none;            /* la barra è trasparente: si cliccano solo i pulsanti */
+}
+.top-bar > * { pointer-events: auto; }
+.lang-switch {
+  display: flex; gap: 4px; padding: 4px; border-radius: 999px;
+  background: rgba(10, 20, 45, 0.45);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+}
+.lang-btn, .a11y-toggle {
+  min-height: 44px; min-width: 44px;            /* area di tocco minima (RNF9) */
+  border-radius: 999px; cursor: pointer;
+  font: inherit; font-size: 0.8rem; font-weight: 700; color: #fff;
+}
+.lang-btn { border: 0; background: transparent; padding: 0 10px; }
+.lang-btn:hover { background: rgba(255, 255, 255, 0.1); }
+.lang-btn[aria-pressed="true"] { background: var(--blue); box-shadow: 0 2px 10px rgba(0, 150, 255, 0.45); }
+
+.a11y-toggle {
+  display: inline-flex; align-items: center; gap: 8px; padding: 0 16px;
+  background: rgba(10, 20, 45, 0.45);
+  backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+}
+.a11y-toggle:hover { background: rgba(255, 255, 255, 0.12); }
+.a11y-toggle[aria-pressed="true"] { background: #ffdd00; color: #000; border: 2px solid #fff; }
+
+/* Testo solo per screen reader (invisibile a schermo) */
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+}
+
+/* Link "Vai al contenuto": nascosto finché non riceve il focus da tastiera */
+.skip-link {
+  position: fixed; top: 0.75rem; left: 0.75rem; z-index: 200;
+  padding: 0.75rem 1rem; border-radius: 0.5rem;
+  background: #ffdd00; color: #000; font-weight: 700; text-decoration: none;
+  transform: translateY(-200%);
+}
+.skip-link:focus { transform: none; }
+main:focus { outline: none; }
+
+/* Pulsanti e campi abbastanza grandi da toccare */
+.btn, .glass-input { min-height: 44px; }
+.pw-toggle { width: 44px; height: 44px; right: 0.25rem; }
+
+/* Focus visibile su tutti gli elementi interattivi (WCAG 2.4.7) */
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* Rispetta "riduci animazioni" del sistema (WCAG 2.3.3) */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; }
+}
+
+/* Telefono: riquadro più compatto e testi secondari nascosti */
+@media (max-width: 899px) {
+  .card { padding: 1.25rem 1.1rem; gap: 10px; }
+  .card h1 { font-size: 1.3rem; }
+  .card-sub { display: none; }
+}
+@media (max-width: 380px) {
+  .a11y-toggle span { display: none; }   /* schermi molto stretti: resta solo l'icona (con nome per screen reader) */
+}
+
+/* Consenso non spuntato quando si prova a registrarsi: bordo rosso */
+.consent:has(.consent-input[aria-invalid="true"]) { border-color: var(--red); }
+
+/* Schermi bassi (telefoni piccoli, portatili 720 px): tutto più compatto per non dover scorrere */
+@media (max-height: 820px) {
+  .page { padding-top: 64px; padding-bottom: 10px; gap: 10px; }
+  .card { padding: 1.1rem 1.25rem; gap: 8px; }
+  .card h1 { font-size: 1.25rem; }
+  .card-sub { display: none; }
+  form { gap: 8px; }
+  .glass-input { padding-top: 0.6rem; padding-bottom: 0.6rem; }
+  .btn { padding-top: 0.65rem; padding-bottom: 0.65rem; }
+  .consent { padding: 0.55rem 0.75rem; }
+  .card-footer { padding-top: 8px; }
+  .alert { padding: 0.55rem 0.75rem; }
+}
