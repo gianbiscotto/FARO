@@ -19,7 +19,7 @@ async function authenticateMiddleware(req, res, next) {
   let decoded;
   try {
     decoded = jwtService.verifyToken(token);
-  } catch (err) {
+  } catch {
     return res.status(401).json({
       success: false,
       error: {

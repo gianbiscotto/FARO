@@ -1,5 +1,8 @@
 module.exports = [
   {
+    ignores: ['frontend/**', 'node_modules/**'],
+  },
+  {
     files: ['**/*.js'],
     languageOptions: {
       ecmaVersion: 2022,

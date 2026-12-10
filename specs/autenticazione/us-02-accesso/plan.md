@@ -125,9 +125,9 @@ I seguenti test unitari e di integrazione devono essere creati ed eseguiti prima
 ---
 
 ### Fase 7: Collaudo, Fase GREEN & Refactor
-- [ ] **Task 7.1**: Esecuzione della suite completa `npm test` verificando il superamento al 100% di tutti i 15 test (T01 - T15).
-- [ ] **Task 7.2**: Verifica manuale e automatica della prevenzione anti-enumerazione (tempi e payload identici per credenziali errate).
-- [ ] **Task 7.3**: Verifica di sicurezza cookie: assenza di accesso lato JavaScript (`document.cookie`), flag `SameSite=Strict`, revoca immediata al logout o al cambio password tramite verifica `token_version`.
+- [x] **Task 7.1**: Esecuzione della suite completa `npm test` verificando il superamento al 100% di tutti i 15 test (T01 - T15).
+- [x] **Task 7.2**: Verifica manuale e automatica della prevenzione anti-enumerazione (tempi e payload identici per credenziali errate).
+- [x] **Task 7.3**: Verifica di sicurezza cookie: assenza di accesso lato JavaScript (`document.cookie`), flag `SameSite=Strict`, revoca immediata al logout o al cambio password tramite verifica `token_version`.
 
 ---
 

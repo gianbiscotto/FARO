@@ -1,4 +1,3 @@
-const jwt = require('jsonwebtoken');
 const env = require('../config/env');
 const userRepository = require('../repositories/userRepository');
 const tokenRepository = require('../repositories/tokenRepository');
