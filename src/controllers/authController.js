@@ -84,7 +84,7 @@ class AuthController {
     }
   }
 
-  async googleCallback(req, res, next) {
+  async googleCallback(req, res, _next) {
     try {
       const { code, state, error } = req.query;
       const sessionState = req.cookies ? req.cookies.oauth_state : undefined;
@@ -115,7 +115,10 @@ class AuthController {
 
       return res.redirect(result.redirectUrl);
     } catch (err) {
-      next(err);
+      // La callback è una navigazione del browser: in caso di errore (es. code Google
+      // non valido) si torna al login del frontend invece di mostrare un JSON.
+      console.error('Errore nella callback Google:', err.message);
+      return res.redirect(`${env.FRONTEND_URL}/auth/login?error=oauth_failed`);
     }
   }
 

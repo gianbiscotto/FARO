@@ -76,5 +76,40 @@ describe('Integrazione: Google OAuth2 Login & Ruoli (/api/auth/google/callback)'
       const cookies = response.headers['set-cookie'] || [];
       expect(cookies.find((c) => c.startsWith('auth_token='))).toBeUndefined();
     });
+    test('account sospeso: nessuna sessione e redirect a login con errore account_disabled', async () => {
+      await query(
+        `INSERT INTO users (nickname, email, role, status, auth_provider, google_id)
+         VALUES ('sospeso_tn', 'sospeso@gmail.com', 'citizen', 'suspended', 'google', 'google-sospeso')`
+      );
+      jest.spyOn(googleAuthService, 'exchangeCodeForProfile').mockResolvedValue({
+        sub: 'google-sospeso',
+        email: 'sospeso@gmail.com',
+        name: 'Utente Sospeso',
+        email_verified: true,
+      });
+
+      const stateVal = 'valid-csrf-state-suspended';
+      const response = await request(app)
+        .get(`/api/auth/google/callback?code=mock_code&state=${stateVal}`)
+        .set('Cookie', [`oauth_state=${stateVal}`])
+        .expect(302);
+
+      expect(response.headers.location).toContain('/auth/login?error=account_disabled');
+      const cookies = response.headers['set-cookie'] || [];
+      expect(cookies.find((c) => c.startsWith('auth_token=') && !c.startsWith('auth_token=;'))).toBeUndefined();
+    });
+
+    test('errore nello scambio del code con Google: redirect a login con errore oauth_failed', async () => {
+      jest.spyOn(googleAuthService, 'exchangeCodeForProfile').mockRejectedValue(new Error('invalid_grant'));
+      jest.spyOn(console, 'error').mockImplementation(() => {});
+
+      const stateVal = 'valid-csrf-state-fail';
+      const response = await request(app)
+        .get(`/api/auth/google/callback?code=bad_code&state=${stateVal}`)
+        .set('Cookie', [`oauth_state=${stateVal}`])
+        .expect(302);
+
+      expect(response.headers.location).toContain('/auth/login?error=oauth_failed');
+    });
   });
 });

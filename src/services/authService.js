@@ -203,6 +203,14 @@ class AuthService {
           redirectUrl: `${env.FRONTEND_URL}/app/map`,
         };
       }
+
+      // Account esistente ma non abilitato (es. suspended): nessuna sessione.
+      // Senza questo controllo si proverebbe a creare un nuovo utente con la stessa email (errore 409).
+      return {
+        success: false,
+        error: 'account_disabled',
+        redirectUrl: `${env.FRONTEND_URL}/auth/login?error=account_disabled`,
+      };
     }
 
     // Scenario 7: nuovo utente -> registrazione rapida Google
