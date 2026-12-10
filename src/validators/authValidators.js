@@ -108,11 +108,79 @@ function validateResendPayload(payload = {}) {
 }
 
 function validateLoginPayload(payload = {}) {
-  return { valid: false };
+  const { email, password } = payload;
+  const errors = [];
+
+  if (!email || typeof email !== 'string' || !EMAIL_REGEX.test(email)) {
+    errors.push({
+      field: 'email',
+      message: 'Il formato dell’indirizzo email non è valido.',
+    });
+  }
+
+  if (!password || typeof password !== 'string' || password.trim().length === 0) {
+    errors.push({
+      field: 'password',
+      message: 'La password è obbligatoria.',
+    });
+  }
+
+  if (errors.length > 0) {
+    return {
+      valid: false,
+      errorCode: 'VALIDATION_ERROR',
+      errors,
+    };
+  }
+
+  return { valid: true };
 }
 
 function validateChangePasswordPayload(payload = {}) {
-  return { valid: false };
+  const { currentPassword, newPassword } = payload;
+  const errors = [];
+
+  if (!currentPassword || typeof currentPassword !== 'string' || currentPassword.trim().length === 0) {
+    errors.push({
+      field: 'currentPassword',
+      message: 'La password attuale è obbligatoria.',
+    });
+  }
+
+  if (!newPassword || typeof newPassword !== 'string') {
+    errors.push({
+      field: 'newPassword',
+      message: 'La nuova password è obbligatoria.',
+    });
+  } else {
+    const isLengthOk = newPassword.length >= 8;
+    const hasUpper = /[A-Z]/.test(newPassword);
+    const hasLower = /[a-z]/.test(newPassword);
+    const hasDigit = /[0-9]/.test(newPassword);
+    const hasSpecial = SPECIAL_CHARS_REGEX.test(newPassword);
+
+    if (!isLengthOk || !hasUpper || !hasLower || !hasDigit || !hasSpecial) {
+      errors.push({
+        field: 'newPassword',
+        message: 'La nuova password deve contenere almeno 8 caratteri, una maiuscola, una minuscola, un numero e un simbolo speciale.',
+      });
+    } else if (currentPassword && newPassword === currentPassword) {
+      errors.push({
+        field: 'newPassword',
+        message: 'La nuova password deve essere diversa da quella attuale.',
+      });
+    }
+  }
+
+  if (errors.length > 0) {
+    return {
+      valid: false,
+      errorCode: 'VALIDATION_ERROR',
+      errors,
+    };
+  }
+
+  return { valid: true };
 }
 
 module.exports = {

@@ -38,9 +38,12 @@ const resendRateLimiter = rateLimit({
   },
 });
 
+const { resetLoginRateLimiter } = require('./loginRateLimiterMiddleware');
+
 function resetRateLimiters() {
   registerStore.resetAll();
   resendStore.resetAll();
+  resetLoginRateLimiter();
 }
 
 module.exports = {

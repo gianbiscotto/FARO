@@ -96,15 +96,15 @@ I seguenti test unitari e di integrazione devono essere creati ed eseguiti prima
 ---
 
 ### Fase 5: Middleware di Autenticazione, RBAC e Rate Limiting
-- [ ] **Task 5.1**: Estendere `src/middlewares/validationMiddleware.js` con gli schemi di validazione per `login` e `changePassword`.
-- [ ] **Task 5.2**: Creare `src/middlewares/authenticateMiddleware.js`:
+- [x] **Task 5.1**: Estendere `src/middlewares/validationMiddleware.js` con gli schemi di validazione per `login` e `changePassword`.
+- [x] **Task 5.2**: Creare `src/middlewares/authenticateMiddleware.js`:
   - Estrazione token da `req.cookies.auth_token`.
   - Validazione JWT e verifica congruenza `tokenVersion` da DB.
   - Iniezione `req.user`.
   - Blocco route ordinarie con `403 Forbidden (PASSWORD_CHANGE_REQUIRED)` se il token ha scope `password_change`.
-- [ ] **Task 5.3**: Creare `src/middlewares/rbacMiddleware.js`:
+- [x] **Task 5.3**: Creare `src/middlewares/rbacMiddleware.js`:
   - Factory function `requireRole(...allowedRoles)` per il controllo di autorizzazione ruoli.
-- [ ] **Task 5.4**: Creare `src/middlewares/loginRateLimiterMiddleware.js`:
+- [x] **Task 5.4**: Creare `src/middlewares/loginRateLimiterMiddleware.js`:
   - Policy rate limiting dedicata su `POST /api/auth/login` (5 tentativi falliti consecutivi per IP/email in 15 min con `429 Too Many Requests`).
 
 ---
