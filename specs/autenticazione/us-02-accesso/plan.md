@@ -80,18 +80,18 @@ I seguenti test unitari e di integrazione devono essere creati ed eseguiti prima
 ---
 
 ### Fase 4: Servizi di Dominio, DTO e Logica Applicativa
-- [ ] **Task 4.1**: Creare `src/services/jwtService.js`:
+- [x] **Task 4.1**: Creare `src/services/jwtService.js`:
   - `generateAuthToken({ userId, role, status, tokenVersion })` (durata 24h, scope standard)
   - `generateTemporaryChangePasswordToken({ userId, role, tokenVersion })` (durata 30m, scope `password_change`)
   - `verifyToken(token)`
-- [ ] **Task 4.2**: Creare `src/dtos/userDto.js`:
+- [x] **Task 4.2**: Creare `src/dtos/userDto.js`:
   - `toSafeUserObject(user)` per serializzare solo `id`, `nickname`, `email`, `role`, `status` escludendo password, token_version e google_id (RNF5).
-- [ ] **Task 4.3**: Estendere `src/services/authService.js` con i flussi di business:
+- [x] **Task 4.3**: Estendere `src/services/authService.js` con i flussi di business:
   - `login({ email, password, ipAddress, userAgent })`: gestione credenziali, verifica stato active vs pending, calcolo timing costante, intercettazione `must_change_password`, gestione contatore tentativi falliti e audit log.
   - `changePassword({ userId, currentPassword, newPassword })`: verifica password attuale, check robustezza e diversità, aggiornamento a DB e incremento `token_version`.
   - `logout({ userId })`: incremento `token_version` e audit log.
   - `getCurrentUserProfile(userId)`: estrazione dati utente safe.
-- [ ] **Task 4.4**: Aggiornare `src/services/googleAuthService.js` per impedire il login SSO ad account con ruolo `operator` (gestione conflitto RF2 / vincolo sicurezza).
+- [x] **Task 4.4**: Aggiornare `src/services/googleAuthService.js` per impedire il login SSO ad account con ruolo `operator` (gestione conflitto RF2 / vincolo sicurezza).
 
 ---
 

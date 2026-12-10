@@ -2,11 +2,14 @@ const jwt = require('jsonwebtoken');
 const env = require('../config/env');
 const userRepository = require('../repositories/userRepository');
 const tokenRepository = require('../repositories/tokenRepository');
+const auditLogRepository = require('../repositories/auditLogRepository');
 const passwordService = require('./passwordService');
 const tokenService = require('./tokenService');
 const emailService = require('./emailService');
 const nicknameService = require('./nicknameService');
 const googleAuthService = require('./googleAuthService');
+const jwtService = require('./jwtService');
+const { toSafeUserObject, toUserProfileDto } = require('../dtos/userDto');
 
 class AuthService {
   constructor(
@@ -16,7 +19,9 @@ class AuthService {
     tokService = tokenService,
     mailService = emailService,
     nickService = nicknameService,
-    googleService = googleAuthService
+    googleService = googleAuthService,
+    auditRepo = auditLogRepository,
+    jwtServ = jwtService
   ) {
     this.userRepository = userRepo;
     this.tokenRepository = tokenRepo;
@@ -25,18 +30,17 @@ class AuthService {
     this.emailService = mailService;
     this.nicknameService = nickService;
     this.googleAuthService = googleService;
+    this.auditLogRepository = auditRepo;
+    this.jwtService = jwtServ;
   }
 
   generateSessionToken(user) {
-    return jwt.sign(
-      {
-        sub: user.id,
-        role: user.role,
-        status: user.status,
-      },
-      env.JWT_SECRET,
-      { expiresIn: env.JWT_EXPIRES_IN }
-    );
+    return this.jwtService.generateAuthToken({
+      userId: user.id,
+      role: user.role,
+      status: user.status,
+      tokenVersion: user.token_version !== undefined ? user.token_version : 1,
+    });
   }
 
   async register({ nickname, email, password }) {
@@ -167,7 +171,7 @@ class AuthService {
 
     if (existingUser) {
       // Regola: gli operatori comunali non possono usare Google SSO
-      if (existingUser.role === 'operator') {
+      if (!this.googleAuthService.isOperatorSsoAllowed(existingUser.role)) {
         return {
           success: false,
           error: 'operator_sso_not_allowed',
@@ -221,6 +225,205 @@ class AuthService {
       user: newUser,
       redirectUrl: `${env.FRONTEND_URL}/app/map`,
     };
+  }
+
+  async login({ email, password, ipAddress = '127.0.0.1', userAgent = null }) {
+    const user = await this.userRepository.findByEmail(email);
+
+    // Mitigazione side-channel timing attack per email non trovate o account senza password locale
+    if (!user || !user.password_hash) {
+      await this.passwordService.verifyPassword(
+        password,
+        '$2b$12$dummyhashforconstanttimingmitigation123456789012345'
+      );
+      await this.auditLogRepository.createAuditLog({
+        userId: null,
+        email,
+        eventType: 'LOGIN_FAILED',
+        ipAddress,
+        userAgent,
+      });
+      const err = new Error('Email o password non corretti.');
+      err.statusCode = 401;
+      err.code = 'INVALID_CREDENTIALS';
+      throw err;
+    }
+
+    const isValidPassword = await this.passwordService.verifyPassword(password, user.password_hash);
+    if (!isValidPassword) {
+      await this.userRepository.incrementFailedAttempts(user.id);
+      await this.auditLogRepository.createAuditLog({
+        userId: user.id,
+        email: user.email,
+        eventType: 'LOGIN_FAILED',
+        ipAddress,
+        userAgent,
+      });
+      const err = new Error('Email o password non corretti.');
+      err.statusCode = 401;
+      err.code = 'INVALID_CREDENTIALS';
+      throw err;
+    }
+
+    // Verifica stato utente
+    if (user.status === 'pending_verification') {
+      await this.auditLogRepository.createAuditLog({
+        userId: user.id,
+        email: user.email,
+        eventType: 'LOGIN_FAILED',
+        ipAddress,
+        userAgent,
+      });
+      const err = new Error(
+        'Account non verificato. Controlla la tua email per attivare il profilo prima di accedere.'
+      );
+      err.statusCode = 403;
+      err.code = 'ACCOUNT_NOT_VERIFIED';
+      throw err;
+    }
+
+    if (user.status !== 'active') {
+      await this.auditLogRepository.createAuditLog({
+        userId: user.id,
+        email: user.email,
+        eventType: 'LOGIN_FAILED',
+        ipAddress,
+        userAgent,
+      });
+      const err = new Error('Account non abilitato all\'accesso.');
+      err.statusCode = 403;
+      err.code = 'ACCOUNT_DISABLED';
+      throw err;
+    }
+
+    // Credenziali valide e account attivo: aggiorna last_login_at e azzera failed_login_attempts
+    await this.userRepository.updateLastLoginAndResetAttempts(user.id);
+
+    // Audit log di successo
+    await this.auditLogRepository.createAuditLog({
+      userId: user.id,
+      email: user.email,
+      eventType: 'LOGIN_SUCCESS',
+      ipAddress,
+      userAgent,
+    });
+
+    const mustChangePassword = Boolean(user.must_change_password);
+    let token;
+    let message;
+
+    if (mustChangePassword) {
+      token = this.jwtService.generateTemporaryChangePasswordToken({
+        userId: user.id,
+        role: user.role,
+        tokenVersion: user.token_version,
+      });
+      message = 'Primo accesso effettuato. È necessario aggiornare la password temporanea.';
+    } else {
+      token = this.jwtService.generateAuthToken({
+        userId: user.id,
+        role: user.role,
+        status: user.status,
+        tokenVersion: user.token_version,
+      });
+      message = 'Accesso effettuato con successo.';
+    }
+
+    return {
+      token,
+      mustChangePassword,
+      message,
+      user: toSafeUserObject(user),
+    };
+  }
+
+  async changePassword({ userId, currentPassword, newPassword, ipAddress = '127.0.0.1', userAgent = null }) {
+    const user = await this.userRepository.findById(userId);
+    if (!user) {
+      const err = new Error('Utente non trovato.');
+      err.statusCode = 401;
+      err.code = 'UNAUTHORIZED';
+      throw err;
+    }
+
+    if (!user.password_hash) {
+      const err = new Error('Account autenticato tramite provider esterno.');
+      err.statusCode = 400;
+      err.code = 'EXTERNAL_AUTH_PROVIDER';
+      throw err;
+    }
+
+    const isCurrentValid = await this.passwordService.verifyPassword(currentPassword, user.password_hash);
+    if (!isCurrentValid) {
+      const err = new Error('La password attuale non è corretta.');
+      err.statusCode = 401;
+      err.code = 'INVALID_CREDENTIALS';
+      throw err;
+    }
+
+    if (newPassword === currentPassword) {
+      const err = new Error('La nuova password deve essere diversa da quella attuale.');
+      err.statusCode = 400;
+      err.code = 'VALIDATION_ERROR';
+      throw err;
+    }
+
+    // Hashing della nuova password e aggiornamento atomico con revoca token
+    const newPasswordHash = await this.passwordService.hashPassword(newPassword);
+    const updatedUser = await this.userRepository.updatePasswordAndClearMustChange(userId, newPasswordHash);
+
+    // Audit log
+    await this.auditLogRepository.createAuditLog({
+      userId,
+      email: updatedUser.email,
+      eventType: 'PASSWORD_CHANGED',
+      ipAddress,
+      userAgent,
+    });
+
+    // Genera nuovo token definitivo a 24h con scope full_access
+    const token = this.jwtService.generateAuthToken({
+      userId: updatedUser.id,
+      role: updatedUser.role,
+      status: updatedUser.status,
+      tokenVersion: updatedUser.token_version,
+    });
+
+    return {
+      token,
+      user: toSafeUserObject(updatedUser),
+      message: 'Password aggiornata con successo.',
+    };
+  }
+
+  async logout({ userId = null, ipAddress = '127.0.0.1', userAgent = null }) {
+    let email = '';
+    if (userId) {
+      const user = await this.userRepository.findById(userId);
+      if (user) {
+        email = user.email;
+        await this.userRepository.incrementTokenVersion(userId);
+      }
+      await this.auditLogRepository.createAuditLog({
+        userId,
+        email,
+        eventType: 'LOGOUT',
+        ipAddress,
+        userAgent,
+      });
+    }
+    return { success: true };
+  }
+
+  async getCurrentUserProfile(userId) {
+    const user = await this.userRepository.findById(userId);
+    if (!user) {
+      const err = new Error('Sessione non valida o utente non trovato.');
+      err.statusCode = 401;
+      err.code = 'UNAUTHORIZED';
+      throw err;
+    }
+    return toUserProfileDto(user);
   }
 }
 

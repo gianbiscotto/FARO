@@ -61,9 +61,20 @@ async function exchangeCodeForProfile(code) {
   };
 }
 
+/**
+ * Verifica se un determinato ruolo utente è autorizzato all'accesso Google SSO.
+ * Gli operatori comunali non possono accedere via Google SSO per vincolo di sicurezza (RF2).
+ * @param {string} role Ruolo dell'utente ('citizen' | 'operator')
+ * @returns {boolean}
+ */
+function isOperatorSsoAllowed(role) {
+  return role !== 'operator';
+}
+
 module.exports = {
   generateOAuthState,
   getAuthorizationUrl,
   exchangeCodeForProfile,
   getOAuth2Client,
+  isOperatorSsoAllowed,
 };
