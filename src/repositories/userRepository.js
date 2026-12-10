@@ -100,6 +100,68 @@ class UserRepository {
       if (isPool) client.release();
     }
   }
+
+  async updateLastLoginAndResetAttempts(userId, db = this.pool) {
+    const query = `
+      UPDATE users
+      SET last_login_at = CURRENT_TIMESTAMP,
+          failed_login_attempts = 0,
+          updated_at = CURRENT_TIMESTAMP
+      WHERE id = $1
+      RETURNING *;
+    `;
+    const res = await db.query(query, [userId]);
+    return res.rows[0] || null;
+  }
+
+  async incrementFailedAttempts(userId, db = this.pool) {
+    const query = `
+      UPDATE users
+      SET failed_login_attempts = failed_login_attempts + 1,
+          updated_at = CURRENT_TIMESTAMP
+      WHERE id = $1
+      RETURNING *;
+    `;
+    const res = await db.query(query, [userId]);
+    return res.rows[0] || null;
+  }
+
+  async updatePasswordAndClearMustChange(userId, passwordHash, db = this.pool) {
+    const query = `
+      UPDATE users
+      SET password_hash = $1,
+          must_change_password = FALSE,
+          password_changed_at = CURRENT_TIMESTAMP,
+          token_version = token_version + 1,
+          updated_at = CURRENT_TIMESTAMP
+      WHERE id = $2
+      RETURNING *;
+    `;
+    const res = await db.query(query, [passwordHash, userId]);
+    return res.rows[0] || null;
+  }
+
+  async incrementTokenVersion(userId, db = this.pool) {
+    const query = `
+      UPDATE users
+      SET token_version = token_version + 1,
+          updated_at = CURRENT_TIMESTAMP
+      WHERE id = $1
+      RETURNING *;
+    `;
+    const res = await db.query(query, [userId]);
+    return res.rows[0] || null;
+  }
+
+  async findByIdWithTokenVersion(userId, db = this.pool) {
+    const query = `
+      SELECT id, nickname, email, role, status, auth_provider, must_change_password, token_version, created_at, updated_at
+      FROM users
+      WHERE id = $1;
+    `;
+    const res = await db.query(query, [userId]);
+    return res.rows[0] || null;
+  }
 }
 
 module.exports = new UserRepository();

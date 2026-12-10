@@ -67,14 +67,14 @@ I seguenti test unitari e di integrazione devono essere creati ed eseguiti prima
 
 ### Fase 3: Repository Pattern & Accesso Dati (`pg` nativo)
 *Estensione dei metodi SQL di accesso dati senza ORM.*
-- [ ] **Task 3.1**: Estendere `src/repositories/userRepository.js` aggiungendo i metodi parametrizzati:
+- [x] **Task 3.1**: Estendere `src/repositories/userRepository.js` aggiungendo i metodi parametrizzati:
   - `updateLastLoginAndResetAttempts(userId)`
   - `incrementFailedAttempts(userId)`
   - `updatePasswordAndClearMustChange(userId, passwordHash)`
   - `incrementTokenVersion(userId)`
-  - `lockUserUntil(userId, lockTimestamp)`
+  - `lockUserUntil(userId, lockTimestamp)` *(omesso: rate limiting senza lockout su DB da spec RNF13)*
   - `findByIdWithTokenVersion(userId)`
-- [ ] **Task 3.2**: Creare `src/repositories/auditLogRepository.js` con metodo parametrizzato:
+- [x] **Task 3.2**: Creare `src/repositories/auditLogRepository.js` con metodo parametrizzato:
   - `createAuditLog({ userId, email, eventType, ipAddress, userAgent })`
 
 ---

@@ -26,3 +26,10 @@
 - **Privacy & Anonymity (RNF5, RF9)**: Municipality data must strictly be aggregated and anonymized. Never expose individual user identities or reconstruct specific travel paths.
 - **Route Scoring (RF1, RF7)**: Safe routes factor in street lighting, crowd/traffic flow, open businesses, and active reports. Alternative routes must display extra travel time and only be suggested if within acceptable time limits.
 - **Performance Targets (RNF1, RNF2)**: Dynamic route safety recalculations must complete within 1s after an incident report; route calculations within 3s for 95% of requests under standard load.
+## Regole di lavoro (implementazione)
+- Metodologia TDD: test prima (RED), poi implementazione minima (GREEN), poi refactor. Non modificare mai un test per farlo passare, a meno che sia palesemente sbagliato rispetto alla spec: spiegare e attendere conferma.
+- Una fase del `plan.md` alla volta. A fine fase: spuntare le checkbox, eseguire l'intera suite (le user story precedenti devono restare verdi) e fare `git commit` (`feat(auth): ...` / `test(auth): ...`). **Non eseguire mai `git push`**: lo faccio io manualmente. Poi fermarsi e attendere il via libera.
+- Se `plan.md`, `spec.md` o il codice esistente sono incongruenti, o un requisito è ambiguo: fermarsi e chiedere, non scegliere in autonomia.
+- Repository Pattern con `pg`: solo query parametrizzate, nessun ORM, nessuna nuova dipendenza senza conferma.
+- Il codice va nella root del progetto, non in `specs/`. Variabili d'ambiente solo in `.env.example` con placeholder; mai committare `.env`.
+- Output sintetico: non rileggere file già letti nella sessione, non stampare file interi, mostrare solo il riepilogo dei test (`npm test -- --silent`).
