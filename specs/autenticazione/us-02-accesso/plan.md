@@ -110,17 +110,17 @@ I seguenti test unitari e di integrazione devono essere creati ed eseguiti prima
 ---
 
 ### Fase 6: Controller, Route Express e Configurazione Cookie
-- [ ] **Task 6.1**: Creare gli handler in `src/controllers/authController.js`:
+- [x] **Task 6.1**: Creare gli handler in `src/controllers/authController.js`:
   - `login`: impostazione cookie `auth_token` con opzioni `httpOnly: true`, `secure: isProduction`, `sameSite: 'strict'`, `path: '/'`.
   - `changePassword`: impostazione nuovo cookie definitivo post cambio password.
   - `me`: ritorno DTO utente verificato.
   - `logout`: cancellazione cookie con `res.clearCookie('auth_token')`.
-- [ ] **Task 6.2**: Estendere `src/routes/authRoutes.js`:
+- [x] **Task 6.2**: Estendere `src/routes/authRoutes.js`:
   - Collegare `POST /api/auth/login` (rate limiter + validation + controller).
   - Collegare `POST /api/auth/change-password` (authenticate + validation + controller).
   - Collegare `GET /api/auth/me` (authenticate + controller).
   - Collegare `POST /api/auth/logout` (controller).
-- [ ] **Task 6.3**: Verificare l'integrazione di `cookie-parser` in `src/app.js` e la corretta propagazione dei cookie signed/unsigned.
+- [x] **Task 6.3**: Verificare l'integrazione di `cookie-parser` in `src/app.js` e la corretta propagazione dei cookie signed/unsigned.
 
 ---
 

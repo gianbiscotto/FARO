@@ -275,7 +275,7 @@ class AuthService {
         userAgent,
       });
       const err = new Error(
-        'Account non verificato. Controlla la tua email per attivare il profilo prima di accedere.'
+        "L'account non è ancora stato verificato. Controlla la tua email per attivare il profilo prima di accedere."
       );
       err.statusCode = 403;
       err.code = 'ACCOUNT_NOT_VERIFIED';
