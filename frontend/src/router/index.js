@@ -1,19 +1,26 @@
 import { createRouter, createWebHistory } from 'vue-router'
+import { session, loadSession, homeFor } from '@/session.js'
 
 // Le route /auth/verify, /auth/login e /app/map sono quelle usate dal backend
 // nei link e nei redirect (FRONTEND_URL + percorso): non vanno rinominate.
+//
+// meta usati dal controllo prima di ogni cambio pagina (router.beforeEach, sotto):
+//   guestOnly: true    -> solo per chi NON è entrato (login, registrazione)
+//   role: 'operator'   -> solo per gli operatori comunali (AC-US02-07)
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
   routes: [
     {
+      // Come nel D1 (UC5-UC10) la mappa è consultabile anche senza account
       path: '/',
-      redirect: '/auth/register'
+      redirect: '/app/map'
     },
     {
       // US-01: registrazione con email/password o Google (AC-US01-01 … 03, 06)
       path: '/auth/register',
       name: 'register',
-      component: () => import('../views/RegisterView.vue')
+      component: () => import('../views/RegisterView.vue'),
+      meta: { guestOnly: true }
     },
     {
       // US-01: link ricevuto via email -> /auth/verify?token=... (AC-US01-04, 05)
@@ -22,23 +29,62 @@ const router = createRouter({
       component: () => import('../views/VerifyEmailView.vue')
     },
     {
-      // Destinazione dei redirect di errore di Google (?error=...).
-      // Il form di login con email e password arriva con US-02.
+      // US-02: accesso con email e password o Google (AC-US02-01 … 04, 06, 09)
+      // È anche la destinazione dei redirect di errore di Google (?error=...)
       path: '/auth/login',
       name: 'login',
-      component: () => import('../views/LoginView.vue')
+      component: () => import('../views/LoginView.vue'),
+      meta: { guestOnly: true }
     },
     {
-      // Pagina provvisoria dopo l'accesso con Google: la mappa arriva con US-05
+      // US-02: cambio password obbligatorio dell'operatore al primo accesso (AC-US02-04, 05)
+      path: '/auth/change-password',
+      name: 'change-password',
+      component: () => import('../views/ChangePasswordView.vue')
+    },
+    {
+      // Pagina provvisoria del cittadino (e degli anonimi): la mappa arriva con US-05
       path: '/app/map',
       name: 'map',
       component: () => import('../views/MapView.vue')
+    },
+    {
+      // Pagina provvisoria dell'operatore: l'area del Comune arriva con le US di moderazione
+      path: '/app/admin',
+      name: 'admin',
+      component: () => import('../views/AdminView.vue'),
+      meta: { role: 'operator' }
     },
     {
       path: '/:pathMatch(.*)*',
       redirect: '/'
     }
   ]
+})
+
+router.beforeEach(async (to) => {
+  // Alla prima apertura dell'app chiediamo al server se c'è già una sessione (GET /api/auth/me)
+  if (!session.checked) await loadSession()
+
+  // AC-US02-04: con la password temporanea si può solo cambiare password
+  if (session.mustChangePassword) {
+    return to.name === 'change-password' ? true : { name: 'change-password' }
+  }
+  if (to.name === 'change-password') {
+    // Senza obbligo di cambio password questa pagina non serve (il cambio ordinario è in US-03)
+    return session.user ? homeFor(session.user) : { name: 'login' }
+  }
+
+  // Chi è già entrato non deve rivedere login e registrazione
+  if (to.meta.guestOnly && session.user) return homeFor(session.user)
+
+  // Pagine riservate a un ruolo: senza sessione -> login, ruolo sbagliato -> la propria home
+  if (to.meta.role) {
+    if (!session.user) return { name: 'login', query: { redirect: to.fullPath } }
+    if (session.user.role !== to.meta.role) return homeFor(session.user)
+  }
+
+  return true
 })
 
 export default router

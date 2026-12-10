@@ -45,6 +45,11 @@ export function errorKey(error) {
     case 'RATE_LIMIT_EXCEEDED': return 'err.tooMany'
     case 'INVALID_TOKEN': return 'err.invalidToken'
     case 'TOKEN_EXPIRED': return 'err.tokenExpired'
+    // US-02 (login)
+    case 'INVALID_CREDENTIALS': return 'login.errCredentials'
+    case 'ACCOUNT_NOT_VERIFIED': return 'login.errNotVerified'
+    case 'ACCOUNT_DISABLED': return 'login.errDisabled'
+    case 'UNAUTHORIZED': return 'err.sessionExpired'
     default: return 'err.generic'
   }
 }

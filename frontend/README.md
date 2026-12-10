@@ -6,10 +6,24 @@ Single Page Application di Faro. Ogni User Story aggiunge le sue viste in `src/v
 |-------|-------|------------|
 | `/auth/register` | `RegisterView.vue` | US-01 (AC-US01-01, 02, 03, 06) |
 | `/auth/verify?token=…` | `VerifyEmailView.vue` | US-01 (AC-US01-04, 05) |
-| `/auth/login` | `LoginView.vue` | US-01 (errori Google) — form completo in US-02 |
-| `/app/map` | `MapView.vue` | pagina provvisoria dopo Google |
+| `/auth/login` | `LoginView.vue` | US-02 (AC-US02-01 … 04, 06, 09) + errori Google di US-01 |
+| `/auth/change-password` | `ChangePasswordView.vue` | US-02 (AC-US02-04, 05) — primo accesso operatore |
+| `/app/map` | `MapView.vue` | pagina provvisoria (pubblica): saluto + "Esci" se si è entrati, altrimenti "Accedi" |
+| `/app/admin` | `AdminView.vue` | pagina provvisoria dell'operatore (solo `role = operator`) |
 
 Le route `/auth/verify`, `/auth/login` e `/app/map` sono quelle usate dal backend nei link email e nei redirect: non rinominarle.
+
+## Sessione (US-02)
+
+- Il token è nel cookie HTTP-only `auth_token`: JavaScript non lo legge, il browser lo manda da solo (`credentials: 'include'` in `src/api/auth.js`).
+- `src/session.js` tiene chi è entrato (`session.user`) chiedendolo al server con `GET /api/auth/me` alla prima apertura dell'app.
+- `src/router/index.js` controlla ogni cambio pagina (`beforeEach`):
+  - operatore con password temporanea (`403 PASSWORD_CHANGE_REQUIRED`) → sempre `/auth/change-password`;
+  - utente già entrato su login/registrazione → la sua home (`/app/map` cittadino, `/app/admin` operatore);
+  - `/app/admin` senza sessione → login (`?redirect=`), con ruolo cittadino → `/app/map`.
+- "Esci" chiama `POST /api/auth/logout` (AC-US02-08).
+
+Per provare l'operatore in locale: `npm run db:provision:operator -- --email operatore@comune.trento.it --nickname operatore_tn` nella root (stampa la password temporanea).
 
 ## Lingue e accessibilità
 

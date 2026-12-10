@@ -57,7 +57,14 @@ export default {
     'verify.missingToken': 'Il link di verifica non è completo.',
 
     'login.heading': 'Accedi',
-    'login.soon': "L'accesso con email e password sarà disponibile con US-02.",
+    'login.sub': 'Entra con email e password o continua con Google.',
+    'login.submit': 'Accedi',
+    'login.loading': 'Accesso…',
+    'login.errEmpty': 'Inserisci email e password.',
+    'login.errCredentials': 'Email o password non corretti.',
+    'login.errNotVerified': "L'account non è ancora verificato. Apri il link che ti abbiamo inviato per email.",
+    'login.errDisabled': "Questo account non è abilitato all'accesso. Contatta il supporto.",
+    'login.errTooMany': 'Troppi tentativi di accesso falliti. Riprova tra 15 minuti.',
     'login.google': 'Continua con Google',
     'login.noAccount': 'Non hai un account?',
     'login.toRegister': 'Crea account',
@@ -66,7 +73,25 @@ export default {
     'login.errOperator': "L'accesso con Google è riservato ai cittadini. Gli operatori accedono con email e password.",
 
     'map.heading': 'Benvenuto su Faro',
-    'map.text': 'Accesso con Google completato. La mappa sarà disponibile nei prossimi sprint.',
+    'map.hello': 'Ciao {name}!',
+    'map.text': 'Accesso completato. La mappa sarà disponibile nei prossimi sprint.',
+    'map.guest': 'Accedi o crea un account per usare tutte le funzioni di Faro.',
+
+    'admin.heading': 'Area Comune',
+    'admin.text': 'Ciao {name}, sei entrato come operatore comunale. La dashboard delle segnalazioni arriverà nei prossimi sprint.',
+
+    'pwd.heading': 'Scegli una nuova password',
+    'pwd.sub': 'È il tuo primo accesso: sostituisci la password temporanea ricevuta dal Comune.',
+    'pwd.current': 'Password temporanea',
+    'pwd.new': 'Nuova password',
+    'pwd.submit': 'Salva la nuova password',
+    'pwd.loading': 'Salvataggio…',
+    'pwd.notNow': 'Vuoi farlo più tardi?',
+    'pwd.errCurrent': 'Inserisci la password temporanea.',
+    'pwd.errWrongCurrent': 'La password temporanea non è corretta.',
+    'pwd.errSame': 'La nuova password deve essere diversa da quella temporanea.',
+
+    'session.logout': 'Esci',
 
     'err.network': 'Server non raggiungibile. Controlla la connessione e riprova.',
     'err.exists': "L'indirizzo email o il nickname è già registrato.",
@@ -74,6 +99,7 @@ export default {
     'err.tooMany': "Troppi tentativi. Attendi un po' e riprova.",
     'err.invalidToken': 'Il link di verifica non è valido o è già stato usato.',
     'err.tokenExpired': 'Il link di verifica è scaduto. Richiedine uno nuovo.',
+    'err.sessionExpired': 'La sessione è scaduta. Accedi di nuovo.',
     'err.generic': 'Qualcosa è andato storto. Riprova tra poco.'
   },
 
@@ -133,7 +159,14 @@ export default {
     'verify.missingToken': 'The verification link is incomplete.',
 
     'login.heading': 'Log in',
-    'login.soon': 'Logging in with email and password will be available with US-02.',
+    'login.sub': 'Sign in with email and password or continue with Google.',
+    'login.submit': 'Log in',
+    'login.loading': 'Logging in…',
+    'login.errEmpty': 'Enter your email and password.',
+    'login.errCredentials': 'Incorrect email or password.',
+    'login.errNotVerified': 'Your account is not verified yet. Open the link we sent you by email.',
+    'login.errDisabled': 'This account is not allowed to log in. Please contact support.',
+    'login.errTooMany': 'Too many failed login attempts. Try again in 15 minutes.',
     'login.google': 'Continue with Google',
     'login.noAccount': "Don't have an account?",
     'login.toRegister': 'Create account',
@@ -142,7 +175,25 @@ export default {
     'login.errOperator': 'Google sign-in is reserved for citizens. Operators log in with email and password.',
 
     'map.heading': 'Welcome to Faro',
-    'map.text': 'Google sign-in completed. The map will be available in the next sprints.',
+    'map.hello': 'Hi {name}!',
+    'map.text': 'You are logged in. The map will be available in the next sprints.',
+    'map.guest': 'Log in or create an account to use all of Faro\'s features.',
+
+    'admin.heading': 'Municipality area',
+    'admin.text': 'Hi {name}, you are logged in as a municipal operator. The reports dashboard will arrive in the next sprints.',
+
+    'pwd.heading': 'Choose a new password',
+    'pwd.sub': 'This is your first login: replace the temporary password you received from the Municipality.',
+    'pwd.current': 'Temporary password',
+    'pwd.new': 'New password',
+    'pwd.submit': 'Save new password',
+    'pwd.loading': 'Saving…',
+    'pwd.notNow': 'Want to do it later?',
+    'pwd.errCurrent': 'Enter the temporary password.',
+    'pwd.errWrongCurrent': 'The temporary password is incorrect.',
+    'pwd.errSame': 'The new password must be different from the temporary one.',
+
+    'session.logout': 'Log out',
 
     'err.network': 'Cannot reach the server. Check your connection and try again.',
     'err.exists': 'The email address or nickname is already registered.',
@@ -150,6 +201,7 @@ export default {
     'err.tooMany': 'Too many attempts. Wait a moment and try again.',
     'err.invalidToken': 'The verification link is not valid or has already been used.',
     'err.tokenExpired': 'The verification link has expired. Request a new one.',
+    'err.sessionExpired': 'Your session has expired. Please log in again.',
     'err.generic': 'Something went wrong. Please try again shortly.'
   },
 
@@ -209,7 +261,14 @@ export default {
     'verify.missingToken': 'Der Bestätigungslink ist unvollständig.',
 
     'login.heading': 'Anmelden',
-    'login.soon': 'Die Anmeldung mit E-Mail und Passwort ist mit US-02 verfügbar.',
+    'login.sub': 'Melde dich mit E-Mail und Passwort an oder fahre mit Google fort.',
+    'login.submit': 'Anmelden',
+    'login.loading': 'Anmeldung…',
+    'login.errEmpty': 'Gib E-Mail und Passwort ein.',
+    'login.errCredentials': 'E-Mail oder Passwort ist falsch.',
+    'login.errNotVerified': 'Dein Konto ist noch nicht bestätigt. Öffne den Link, den wir dir per E-Mail geschickt haben.',
+    'login.errDisabled': 'Dieses Konto ist nicht für die Anmeldung freigeschaltet. Bitte wende dich an den Support.',
+    'login.errTooMany': 'Zu viele fehlgeschlagene Anmeldeversuche. Versuche es in 15 Minuten erneut.',
     'login.google': 'Weiter mit Google',
     'login.noAccount': 'Noch kein Konto?',
     'login.toRegister': 'Konto erstellen',
@@ -218,7 +277,25 @@ export default {
     'login.errOperator': 'Die Anmeldung mit Google ist Bürgerinnen und Bürgern vorbehalten. Mitarbeitende melden sich mit E-Mail und Passwort an.',
 
     'map.heading': 'Willkommen bei Faro',
-    'map.text': 'Anmeldung mit Google abgeschlossen. Die Karte ist in den nächsten Sprints verfügbar.',
+    'map.hello': 'Hallo {name}!',
+    'map.text': 'Du bist angemeldet. Die Karte ist in den nächsten Sprints verfügbar.',
+    'map.guest': 'Melde dich an oder erstelle ein Konto, um alle Funktionen von Faro zu nutzen.',
+
+    'admin.heading': 'Bereich der Gemeinde',
+    'admin.text': 'Hallo {name}, du bist als Mitarbeiter/in der Gemeinde angemeldet. Das Dashboard der Meldungen folgt in den nächsten Sprints.',
+
+    'pwd.heading': 'Wähle ein neues Passwort',
+    'pwd.sub': 'Das ist deine erste Anmeldung: Ersetze das vorläufige Passwort, das du von der Gemeinde erhalten hast.',
+    'pwd.current': 'Vorläufiges Passwort',
+    'pwd.new': 'Neues Passwort',
+    'pwd.submit': 'Neues Passwort speichern',
+    'pwd.loading': 'Wird gespeichert…',
+    'pwd.notNow': 'Lieber später?',
+    'pwd.errCurrent': 'Gib das vorläufige Passwort ein.',
+    'pwd.errWrongCurrent': 'Das vorläufige Passwort ist falsch.',
+    'pwd.errSame': 'Das neue Passwort muss sich vom vorläufigen unterscheiden.',
+
+    'session.logout': 'Abmelden',
 
     'err.network': 'Server nicht erreichbar. Prüfe deine Verbindung und versuche es erneut.',
     'err.exists': 'Die E-Mail-Adresse oder der Nickname ist bereits registriert.',
@@ -226,6 +303,7 @@ export default {
     'err.tooMany': 'Zu viele Versuche. Warte kurz und versuche es erneut.',
     'err.invalidToken': 'Der Bestätigungslink ist ungültig oder wurde bereits verwendet.',
     'err.tokenExpired': 'Der Bestätigungslink ist abgelaufen. Fordere einen neuen an.',
+    'err.sessionExpired': 'Deine Sitzung ist abgelaufen. Bitte melde dich erneut an.',
     'err.generic': 'Etwas ist schiefgelaufen. Bitte versuche es gleich noch einmal.'
   }
 }
