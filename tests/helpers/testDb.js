@@ -20,13 +20,44 @@ async function cleanDb() {
     throw new Error(`cleanDb rifiutato: il database "${rows[0].name}" non è un database di test.`);
   }
   try {
-    await pool.query('TRUNCATE TABLE email_verification_tokens, auth_audit_logs, users CASCADE;');
+    await pool.query(`
+      DO $$
+      BEGIN
+        IF to_regclass('public.no_go_zones') IS NOT NULL THEN
+          TRUNCATE TABLE no_go_zones CASCADE;
+        END IF;
+        IF to_regclass('public.reports') IS NOT NULL THEN
+          TRUNCATE TABLE reports CASCADE;
+        END IF;
+        IF to_regclass('public.email_change_requests') IS NOT NULL THEN
+          TRUNCATE TABLE email_change_requests CASCADE;
+        END IF;
+      END $$;
+      TRUNCATE TABLE email_verification_tokens, auth_audit_logs, users CASCADE;
+    `);
   } catch (err) {
     // 42P01 indica "relation does not exist" in PostgreSQL
     if (err.code !== '42P01') {
       throw err;
     }
   }
+}
+
+/**
+ * Crea gli stub minimi di reports e no_go_zones per i test di cancellazione account (US-03).
+ * Solo per ambiente di test (non migrazioni di produzione).
+ */
+async function setupTestStubs() {
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS reports (
+      id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+      author_user_id UUID NULL
+    );
+    CREATE TABLE IF NOT EXISTS no_go_zones (
+      id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+      user_id UUID NOT NULL
+    );
+  `);
 }
 
 /**
@@ -46,6 +77,7 @@ async function query(text, params) {
 module.exports = {
   pool,
   setupTestDb,
+  setupTestStubs,
   cleanDb,
   closeDb,
   query,

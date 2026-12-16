@@ -42,7 +42,7 @@ I seguenti test unitari e di integrazione devono essere creati ed eseguiti prima
 
 ### Fase 1: Database & Migrazioni DDL
 *Estensione dello schema PostgreSQL per accogliere lingua preferita, audit di cancellazione e gestione delle richieste di cambio email.*
-- [ ] **Task 1.1**: Creare lo script di migrazione `src/db/migrations/003_profile_and_email_change.sql`:
+- [x] **Task 1.1**: Creare lo script di migrazione `src/db/migrations/003_profile_and_email_change.sql`:
   - `ALTER TABLE users ADD COLUMN preferred_language VARCHAR(5) NOT NULL DEFAULT 'it'`
   - `ALTER TABLE users ADD COLUMN deleted_at TIMESTAMP WITH TIME ZONE NULL`
   - `ALTER TABLE users DROP CONSTRAINT IF EXISTS chk_users_status`
@@ -50,34 +50,34 @@ I seguenti test unitari e di integrazione devono essere creati ed eseguiti prima
   - `ALTER TABLE users ADD CONSTRAINT chk_users_preferred_language CHECK (preferred_language IN ('it', 'en', 'de'))`
   - `CREATE TABLE email_change_requests (...)` con token hash SHA-256 univoco, timestamp di scadenza e consumo
   - Indici parziali di lookup: `idx_email_change_lookup`, `idx_email_change_user`, `idx_email_change_new_email_lower`
-- [ ] **Task 1.2**: Aggiornare `src/db/migrate.js` registrando ed eseguendo la migrazione `003` in sequenza ordinata.
+- [x] **Task 1.2**: Aggiornare `src/db/migrate.js` registrando ed eseguendo la migrazione `003` in sequenza ordinata.
 
 ---
 
 ### Fase 2: Scrittura Test TDD (Fase RED)
 *Tutti i test unitari e di integrazione vengono implementati ed eseguiti prima del codice di produzione, verificandone il fallimento (RED).*
-- [ ] **Task 2.1**: Creare `tests/unit/validators/profileValidators.test.js` (T01).
-- [ ] **Task 2.2**: Creare `tests/unit/validators/emailChangeValidators.test.js` (T02).
-- [ ] **Task 2.3**: Creare `tests/unit/services/anonymizationService.test.js` (T03).
-- [ ] **Task 2.4**: Creare `tests/unit/services/emailService.test.js` per cambio email (T04).
-- [ ] **Task 2.5**: Creare `tests/integration/user/getProfile.test.js` (T05, T06).
-- [ ] **Task 2.6**: Creare `tests/integration/user/updateProfile.test.js` (T07, T08, T09).
-- [ ] **Task 2.7**: Creare `tests/integration/user/emailChangeRequest.test.js` (T10, T11, T12, T13, T14).
-- [ ] **Task 2.8**: Creare `tests/integration/user/emailChangeConfirm.test.js` (T15, T16, T17).
-- [ ] **Task 2.9**: Creare `tests/integration/user/deleteAccount.test.js` (T18, T19, T20) e predisporre in `tests/helpers/testDb.js` gli stub di `reports` e `no_go_zones` (solo ambiente di test, non migrazioni di produzione).
+- [x] **Task 2.1**: Creare `tests/unit/validators/profileValidators.test.js` (T01).
+- [x] **Task 2.2**: Creare `tests/unit/validators/emailChangeValidators.test.js` (T02).
+- [x] **Task 2.3**: Creare `tests/unit/services/anonymizationService.test.js` (T03).
+- [x] **Task 2.4**: Creare `tests/unit/services/emailService.test.js` per cambio email (T04).
+- [x] **Task 2.5**: Creare `tests/integration/user/getProfile.test.js` (T05, T06).
+- [x] **Task 2.6**: Creare `tests/integration/user/updateProfile.test.js` (T07, T08, T09).
+- [x] **Task 2.7**: Creare `tests/integration/user/emailChangeRequest.test.js` (T10, T11, T12, T13, T14).
+- [x] **Task 2.8**: Creare `tests/integration/user/emailChangeConfirm.test.js` (T15, T16, T17).
+- [x] **Task 2.9**: Creare `tests/integration/user/deleteAccount.test.js` (T18, T19, T20) e predisporre in `tests/helpers/testDb.js` gli stub di `reports` e `no_go_zones` (solo ambiente di test, non migrazioni di produzione).
 
 ---
 
 ### Fase 3: Repository Pattern & Accesso Dati (`pg` nativo senza ORM)
 *Estensione dei repository esistenti e creazione del repository per il cambio email.*
-- [ ] **Task 3.1**: Estendere `src/repositories/userRepository.js` con i seguenti metodi:
+- [x] **Task 3.1**: Estendere `src/repositories/userRepository.js` con i seguenti metodi:
   - `findById(userId)`: estrazione campi profilo sicuri (`id`, `nickname`, `email`, `role`, `auth_provider`, `preferred_language`, `created_at`, `updated_at`, `status`)
   - `updateProfile(userId, { nickname, preferredLanguage })`: aggiornamento anagrafica con refresh timestamp `updated_at`
   - `findByNicknameCaseInsensitive(nickname, excludeUserId)`: verifica univocità nickname escludendo l'utente corrente
   - `findByEmailCaseInsensitive(email, excludeUserId)`: verifica unicità email escludendo l'utente corrente
   - `updateEmail(userId, newEmail)`: aggiornamento effettivo dell'email con vincolo di unicità
   - `softDeleteAndAnonymize(userId, anonymizedData)`: transazione SQL che marca `status = 'deleted'`, anonimizza campi personali, dissocia segnalazioni (`reports.author_user_id = NULL`) e rimuove `no_go_zones` (le query su queste due tabelle sono eseguite solo se esistono, `to_regclass`); non elimina i record di `privacy_consent_audit_logs`
-- [ ] **Task 3.2**: Creare `src/repositories/emailChangeRepository.js`:
+- [x] **Task 3.2**: Creare `src/repositories/emailChangeRepository.js`:
   - `createRequest({ userId, newEmail, tokenHash, expiresAt })`
   - `findValidByTokenHash(tokenHash)`: ricerca con filtro su `consumed_at IS NULL` ed `expires_at > CURRENT_TIMESTAMP`
   - `markConsumed(requestId)`
@@ -87,11 +87,11 @@ I seguenti test unitari e di integrazione devono essere creati ed eseguiti prima
 
 ### Fase 4: Servizi di Dominio e Logica Applicativa
 *Implementazione delle logiche di business, crittografia e orchestrazione flussi.*
-- [ ] **Task 4.1**: Creare `src/services/anonymizationService.js`:
+- [x] **Task 4.1**: Creare `src/services/anonymizationService.js`:
   - Generazione alias univoci non invertibili per `email` e `nickname` post-cancellazione conforme GDPR Art. 17.
-- [ ] **Task 4.2**: Estendere `src/services/emailService.js`:
+- [x] **Task 4.2**: Estendere `src/services/emailService.js`:
   - Metodo `sendEmailChangeConfirmation(toEmail, confirmationToken)` con template multilingua (IT, EN, DE).
-- [ ] **Task 4.3**: Creare `src/services/userService.js`:
+- [x] **Task 4.3**: Creare `src/services/userService.js`:
   - `getProfile(userId)`: recupero e formattazione DTO profilo
   - `updateProfile(userId, { nickname, preferredLanguage })`: controllo collisioni e salvataggio
   - `requestEmailChange(userId, { newEmail, currentPassword })`: verifica password utente locale, check unicità, emissione token SHA-256 e dispatch email
@@ -101,31 +101,31 @@ I seguenti test unitari e di integrazione devono essere creati ed eseguiti prima
 ---
 
 ### Fase 5: Middleware di Validazione, Sicurezza e Rate Limiting
-- [ ] **Task 5.1**: Creare `src/middlewares/profileValidationMiddleware.js`:
+- [x] **Task 5.1**: Creare `src/middlewares/profileValidationMiddleware.js`:
   - Validazione schema `UpdateProfileRequest`
   - Validazione schema `RequestEmailChangeRequest`
   - Validazione schema `ConfirmEmailChangeRequest`
   - Validazione schema `DeleteAccountRequest`
-- [ ] **Task 5.2**: Creare/estendere `src/middlewares/rateLimiterMiddleware.js`:
+- [x] **Task 5.2**: Creare/estendere `src/middlewares/rateLimiterMiddleware.js`:
   - Policy rate limiting dedicata `emailChangeRateLimiter`: max 3 richieste ogni 60 minuti per utente autenticato.
 
 ---
 
 ### Fase 6: Controller, Route Express e Integrazione App
-- [ ] **Task 6.1**: Creare `src/controllers/userController.js`:
+- [x] **Task 6.1**: Creare `src/controllers/userController.js`:
   - Handler per `getProfile`, `updateProfile`, `requestEmailChange`, `confirmEmailChange`, `deleteAccount`.
   - Gestione header `Set-Cookie` per cancellazione cookie di sessione in `deleteAccount`.
-- [ ] **Task 6.2**: Creare `src/routes/userRoutes.js`:
+- [x] **Task 6.2**: Creare `src/routes/userRoutes.js`:
   - Definizione endpoint REST `/api/user/*` con aggancio middleware `authMiddleware`, validatori e controller.
-- [ ] **Task 6.3**: Registrare `userRoutes` in `src/app.js`:
+- [x] **Task 6.3**: Registrare `userRoutes` in `src/app.js`:
   - `app.use('/api/user', userRoutes)`
 
 ---
 
 ### Fase 7: Collaudo, Fase GREEN & Refactor
-- [ ] **Task 7.1**: Esecuzione completa suite di test `npm test`: verifica che tutti i 20 test (T01 - T20) passino con esito GREEN.
-- [ ] **Task 7.2**: Verifica isolamento IDOR: attestazione che nessuna operazione consenta la modifica di dati o consensi di altri utenti.
-- [ ] **Task 7.3**: Verifica allineamento con `docs/oas3.yaml` e criteri di accettazione `AC-US03-01` … `AC-US03-07`.
+- [x] **Task 7.1**: Esecuzione completa suite di test `npm test`: verifica che tutti i 20 test (T01 - T20) passino con esito GREEN.
+- [x] **Task 7.2**: Verifica isolamento IDOR: attestazione che nessuna operazione consenta la modifica di dati o consensi di altri utenti.
+- [x] **Task 7.3**: Verifica allineamento con `docs/oas3.yaml` e criteri di accettazione `AC-US03-01` … `AC-US03-07`.
 
 ---
 
