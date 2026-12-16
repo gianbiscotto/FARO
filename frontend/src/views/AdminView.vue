@@ -17,7 +17,7 @@ async function logout() {
   <section class="card center glass-panel">
     <div class="icon-circle ok"><i class="fa-solid fa-landmark" aria-hidden="true"></i></div>
     <h1>{{ t('admin.heading') }}</h1>
-    <p class="muted" role="status">{{ t('admin.text', { name: session.user.nickname }) }}</p>
+    <p class="muted" role="status">{{ t('admin.text', { name: session.user?.nickname }) }}</p>
     <button type="button" class="btn btn-outline" @click="logout">
       <i class="fa-solid fa-right-from-bracket" aria-hidden="true"></i> {{ t('session.logout') }}
     </button>
