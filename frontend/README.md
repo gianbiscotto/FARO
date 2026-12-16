@@ -8,14 +8,16 @@ Single Page Application di Faro. Ogni User Story aggiunge le sue viste in `src/v
 | `/auth/verify?token=…` | `VerifyEmailView.vue` | US-01 (AC-US01-04, 05) |
 | `/auth/login` | `LoginView.vue` | US-02 (AC-US02-01 … 04, 06, 09) + errori Google di US-01 |
 | `/auth/change-password` | `ChangePasswordView.vue` | US-02 (AC-US02-04, 05) — primo accesso operatore |
+| `/app/profile` | `ProfileView.vue` | US-03 (AC-US03-01 … 04, 06, 07) — solo per chi è entrato |
+| `/profile/confirm-email?token=…` | `ConfirmEmailView.vue` | US-03 (AC-US03-05) — pubblica |
 | `/app/map` | `MapView.vue` | pagina provvisoria (pubblica): saluto + "Esci" se si è entrati, altrimenti "Accedi" |
 | `/app/admin` | `AdminView.vue` | pagina provvisoria dell'operatore (solo `role = operator`) |
 
-Le route `/auth/verify`, `/auth/login` e `/app/map` sono quelle usate dal backend nei link email e nei redirect: non rinominarle.
+Le route `/auth/verify`, `/auth/login`, `/app/map` e `/profile/confirm-email` sono quelle usate dal backend nei link email e nei redirect: non rinominarle.
 
 ## Sessione (US-02)
 
-- Il token è nel cookie HTTP-only `auth_token`: JavaScript non lo legge, il browser lo manda da solo (`credentials: 'include'` in `src/api/auth.js`).
+- Il token è nel cookie HTTP-only `auth_token`: JavaScript non lo legge, il browser lo manda da solo (`credentials: 'include'` in `src/api/http.js`).
 - `src/session.js` tiene chi è entrato (`session.user`) chiedendolo al server con `GET /api/auth/me` alla prima apertura dell'app.
 - `src/router/index.js` controlla ogni cambio pagina (`beforeEach`):
   - operatore con password temporanea (`403 PASSWORD_CHANGE_REQUIRED`) → sempre `/auth/change-password`;
@@ -25,9 +27,20 @@ Le route `/auth/verify`, `/auth/login` e `/app/map` sono quelle usate dal backen
 
 Per provare l'operatore in locale: `npm run db:provision:operator -- --email operatore@comune.trento.it --nickname operatore_tn` nella root (stampa la password temporanea).
 
+## Profilo (US-03)
+
+Le chiamate a `/api/user/...` sono in `src/api/user.js`. `ProfileView.vue` segue la pagina Profilo del mockup (MU-Fig.4); la sezione Privacy arriva con US-04.
+
+- **Nickname** (`NicknameForm.vue`): matita accanto al nome.
+- **Email** (`EmailChangeForm.vue`): nuova email + password attuale; l'indirizzo cambia solo dopo aver aperto il link ricevuto. Per account Google e operatori il pulsante non c'è.
+- **Lingua**: viene salvata nell'account (vale anche per le email) e cambia subito l'interfaccia. Il selettore in alto nelle altre pagine cambia solo il browser.
+- **Elimina account** (`DeleteAccountDialog.vue`): password per gli account locali, la parola `ELIMINA` per quelli Google. Gli operatori non vedono il pulsante.
+
+`BottomNav.vue` è la barra in basso: mostra "Profilo" a chi è entrato e "Accedi" agli altri. Avvisi e Tandem si aggiungono lì con le loro User Story.
+
 ## Lingue e accessibilità
 
-- **Lingue (RNF6):** italiano, inglese e tedesco. I testi stanno in `src/i18n/messages.js`; nei componenti si usa `t('chiave')`. Il selettore IT/EN/DE è in `src/components/TopBar.vue`, presente su ogni pagina, e la scelta resta salvata nel browser.
+- **Lingue (RNF6):** italiano, inglese e tedesco. I testi stanno in `src/i18n/messages.js`; nei componenti si usa `t('chiave')`. Il selettore IT/EN/DE è in `src/components/TopBar.vue` (nel Profilo c'è la sezione Lingua), e la scelta resta salvata nel browser.
 - **Accessibilità (RNF9):** pulsante "Modalità accessibile" su ogni pagina (contrasto massimo, testo più grande, niente animazioni), regole in `src/assets/accessibility.css`; link "Vai al contenuto" per la tastiera, aree di tocco da 44 px, errori annunciati agli screen reader.
 
 ## Avvio in locale

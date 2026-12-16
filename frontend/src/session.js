@@ -44,6 +44,12 @@ export function startSession(user, mustChangePassword) {
 // Anche se la chiamata fallisce dimentichiamo l'utente lato client.
 export async function endSession() {
   await apiLogout()
+  clearSession()
+}
+
+// Dimentica l'utente senza chiamare il server: serve quando la sessione è già chiusa
+// (sessione scaduta oppure account eliminato, AC-US03-07).
+export function clearSession() {
   session.user = null
   session.mustChangePassword = false
 }

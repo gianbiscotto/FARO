@@ -141,6 +141,7 @@ label { font-size: 0.8rem; font-weight: 600; color: var(--text-2); margin-bottom
 .field > .fa-regular {
   position: absolute; left: 1rem; top: 50%; transform: translateY(-50%);
   color: #9ca3af; font-size: 0.9rem; pointer-events: none;
+  z-index: 1;                      /* sopra il campo, che altrimenti le sfoca */
 }
 
 .glass-input {
@@ -298,6 +299,133 @@ label { font-size: 0.8rem; font-weight: 600; color: var(--text-2); margin-bottom
 .a11y-toggle:hover { background: rgba(255, 255, 255, 0.12); }
 .a11y-toggle[aria-pressed="true"] { background: #ffdd00; color: #000; border: 2px solid #fff; }
 
+/* ---------- Barra di navigazione in basso (come nel mockup) ---------- */
+.nav-bar {
+  position: fixed; z-index: 30;
+  left: 50%; bottom: 0.75rem; transform: translateX(-50%);
+  width: min(94%, 30rem); padding: 0.375rem; border-radius: 1.75rem;
+  background:
+    linear-gradient(180deg, rgba(150, 195, 255, 0.2) 0%, rgba(255, 255, 255, 0.05) 100%),
+    rgba(14, 28, 66, 0.55);
+  backdrop-filter: blur(28px) saturate(190%) brightness(1.1);
+  -webkit-backdrop-filter: blur(28px) saturate(190%) brightness(1.1);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-top-color: rgba(255, 255, 255, 0.5);
+}
+/* --n = numero di voci, --i = voce attiva (li imposta BottomNav.vue) */
+.nav-track { position: relative; display: grid; grid-template-columns: repeat(var(--n), 1fr); }
+.nav-indicator {
+  position: absolute; top: 0; bottom: 0; left: 0;
+  width: calc(100% / var(--n)); border-radius: 1.35rem;
+  background: linear-gradient(135deg, #0a6bd6, #0046b0);
+  border: 1px solid rgba(160, 220, 255, 0.55);
+  box-shadow: 0 4px 18px rgba(0, 150, 255, 0.45);
+  transform: translateX(calc(var(--i) * 100%));
+  transition: transform 0.55s cubic-bezier(0.34, 1.45, 0.5, 1);   /* piccolo rimbalzo finale */
+}
+.nav-item {
+  position: relative; z-index: 1;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.2rem;
+  min-height: 44px; padding: 0.55rem 0.25rem; border-radius: 1.35rem;
+  font-size: 0.75rem; font-weight: 700; color: var(--muted); text-decoration: none;
+}
+.nav-item i { font-size: 1.1rem; }
+.nav-item[aria-current="page"] { color: #fff; }
+
+/* ---------- Pagina Profilo (US-03) ---------- */
+/* Velo chiaro per le righe: come il pannello vetro ma più leggero */
+.glass-card {
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.12) 0%, rgba(255, 255, 255, 0.04) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-top-color: rgba(255, 255, 255, 0.34);
+}
+.profile { display: flex; flex-direction: column; gap: 10px; }
+.profile h1 { font-size: 1.875rem; font-weight: 900; }
+.profile > :not(dialog) { position: relative; }            /* sopra l'ombra del pannello precedente */
+.profile > h2 {
+  margin-top: 4px;
+  font-size: 0.8125rem; font-weight: 700; color: var(--text-2);
+  letter-spacing: 0.08em; text-transform: uppercase;
+}
+.profile-card { border-radius: 1rem; padding: 0.875rem; display: flex; flex-direction: column; gap: 12px; }
+.profile-card.glass-panel { border-radius: 1.5rem; padding: 1rem; }
+.profile-row { display: flex; align-items: center; gap: 12px; }
+.profile-text { flex: 1; min-width: 0; }                       /* min-width: 0 permette i puntini "…" */
+.profile-name { font-weight: 700; }
+.profile-name, .profile-sub { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.profile-sub { color: var(--text-2); font-size: 0.8125rem; line-height: 1.4; }
+.profile-sub.wrap { white-space: normal; }
+.profile-badge {
+  display: inline-block; margin-top: 4px; padding: 2px 10px; border-radius: 999px;
+  font-size: 0.75rem; font-weight: 600; color: var(--accent);
+  background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.2);
+}
+.row-title { font-size: 0.9375rem; font-weight: 600; }
+.row-icon { width: 1.25rem; text-align: center; color: var(--accent); }
+.avatar {
+  flex-shrink: 0; width: 3.5rem; height: 3.5rem; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.25rem; font-weight: 900;
+  background: #2563eb; border: 2px solid rgba(255, 255, 255, 0.6);
+}
+.round-btn {
+  flex-shrink: 0; width: 44px; height: 44px; border-radius: 50%;
+  color: #fff; cursor: pointer; font-size: 0.9rem;
+  background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(255, 255, 255, 0.25);
+}
+.round-btn:hover { background: rgba(255, 255, 255, 0.2); }
+
+/* Due pulsanti affiancati in fondo a un modulo: Annulla | Salva */
+.form-actions { display: flex; gap: 10px; }
+.form-actions .btn { flex: 1; margin-top: 0; padding: 0.65rem 1rem; font-size: 0.875rem; }
+
+/* Interruttore SÌ/NO */
+.switch {
+  position: relative; flex-shrink: 0; width: 3.9rem; height: 2rem; border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14); border: 1px solid rgba(255, 255, 255, 0.35);
+  color: #fff; cursor: pointer; transition: background 0.25s ease;
+}
+.switch::after { content: ''; position: absolute; inset: -7px 0; }   /* area di tocco da 44 px */
+.switch-knob {
+  position: absolute; top: 50%; left: 0.2rem; width: 1.5rem; height: 1.5rem; margin-top: -0.75rem;
+  border-radius: 50%; background: #fff; transition: transform 0.25s ease;
+}
+.switch-text {
+  position: absolute; top: 50%; right: 0.3rem; transform: translateY(-50%);
+  font-size: 0.65rem; font-weight: 800;
+}
+.switch[aria-checked="true"] { background: #0a6bd6; }
+.switch[aria-checked="true"] .switch-knob { transform: translateX(1.9rem); }
+.switch[aria-checked="true"] .switch-text { left: 0.5rem; right: auto; }
+
+/* Scelta della lingua */
+.lang-choices { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.lang-choice {
+  min-height: 44px; border-radius: 999px; cursor: pointer;
+  font: inherit; font-size: 0.85rem; font-weight: 700; color: var(--text-2);
+  background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.2);
+}
+.lang-choice[aria-pressed="true"] {
+  background: linear-gradient(135deg, #0a6bd6, #0046b0);
+  border-color: rgba(160, 220, 255, 0.6); color: #fff;
+}
+
+.profile-logout { margin-top: 4px; color: #fff; font-weight: 600; }
+.link-button.danger { align-self: center; min-height: 44px; padding: 4px 16px; color: #ff8fa3; }
+
+.btn-red {
+  color: #fff;
+  background: linear-gradient(135deg, #e02347 0%, #b80000 100%);
+  box-shadow: 0 4px 18px rgba(255, 59, 92, 0.45);
+}
+.btn-red:hover { box-shadow: 0 6px 24px rgba(255, 59, 92, 0.65); }
+
+/* Finestra di conferma (elemento <dialog>) */
+.dialog { margin: auto; width: min(92vw, 26rem); color: var(--text); }
+.dialog:not([open]) { display: none; }
+.dialog::backdrop { background: rgba(2, 6, 15, 0.8); }
+.dialog h2 { font-size: 1.25rem; }
+
 /* Testo solo per screen reader (invisibile a schermo) */
 .sr-only {
   position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
@@ -352,3 +480,8 @@ main:focus { outline: none; }
   .card-footer { padding-top: 8px; }
   .alert { padding: 0.55rem 0.75rem; }
 }
+
+/* Pagine con la barra in basso: spazio sotto, così non copre il contenuto */
+.page.page-nav { padding-bottom: 6.5rem; }
+/* Pagine senza barra in alto (Profilo) */
+.page.page-plain { padding-top: 20px; }
