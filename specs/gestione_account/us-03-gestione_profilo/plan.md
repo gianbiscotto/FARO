@@ -56,15 +56,15 @@ I seguenti test unitari e di integrazione devono essere creati ed eseguiti prima
 
 ### Fase 2: Scrittura Test TDD (Fase RED)
 *Tutti i test unitari e di integrazione vengono implementati ed eseguiti prima del codice di produzione, verificandone il fallimento (RED).*
-- [ ] **Task 2.1**: Creare `tests/unit/validators/profileValidators.test.js` (T01).
-- [ ] **Task 2.2**: Creare `tests/unit/validators/emailChangeValidators.test.js` (T02).
-- [ ] **Task 2.3**: Creare `tests/unit/services/anonymizationService.test.js` (T03).
-- [ ] **Task 2.4**: Creare `tests/unit/services/emailService.test.js` per cambio email (T04).
-- [ ] **Task 2.5**: Creare `tests/integration/user/getProfile.test.js` (T05, T06).
-- [ ] **Task 2.6**: Creare `tests/integration/user/updateProfile.test.js` (T07, T08, T09).
-- [ ] **Task 2.7**: Creare `tests/integration/user/emailChangeRequest.test.js` (T10, T11, T12, T13, T14).
-- [ ] **Task 2.8**: Creare `tests/integration/user/emailChangeConfirm.test.js` (T15, T16, T17).
-- [ ] **Task 2.9**: Creare `tests/integration/user/deleteAccount.test.js` (T18, T19, T20) e predisporre in `tests/helpers/testDb.js` gli stub di `reports` e `no_go_zones` (solo ambiente di test, non migrazioni di produzione).
+- [x] **Task 2.1**: Creare `tests/unit/validators/profileValidators.test.js` (T01).
+- [x] **Task 2.2**: Creare `tests/unit/validators/emailChangeValidators.test.js` (T02).
+- [x] **Task 2.3**: Creare `tests/unit/services/anonymizationService.test.js` (T03).
+- [x] **Task 2.4**: Creare `tests/unit/services/emailService.test.js` per cambio email (T04).
+- [x] **Task 2.5**: Creare `tests/integration/user/getProfile.test.js` (T05, T06).
+- [x] **Task 2.6**: Creare `tests/integration/user/updateProfile.test.js` (T07, T08, T09).
+- [x] **Task 2.7**: Creare `tests/integration/user/emailChangeRequest.test.js` (T10, T11, T12, T13, T14).
+- [x] **Task 2.8**: Creare `tests/integration/user/emailChangeConfirm.test.js` (T15, T16, T17).
+- [x] **Task 2.9**: Creare `tests/integration/user/deleteAccount.test.js` (T18, T19, T20) e predisporre in `tests/helpers/testDb.js` gli stub di `reports` e `no_go_zones` (solo ambiente di test, non migrazioni di produzione).
 
 ---
 
