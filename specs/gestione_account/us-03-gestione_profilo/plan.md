@@ -42,7 +42,7 @@ I seguenti test unitari e di integrazione devono essere creati ed eseguiti prima
 
 ### Fase 1: Database & Migrazioni DDL
 *Estensione dello schema PostgreSQL per accogliere lingua preferita, audit di cancellazione e gestione delle richieste di cambio email.*
-- [ ] **Task 1.1**: Creare lo script di migrazione `src/db/migrations/003_profile_and_email_change.sql`:
+- [x] **Task 1.1**: Creare lo script di migrazione `src/db/migrations/003_profile_and_email_change.sql`:
   - `ALTER TABLE users ADD COLUMN preferred_language VARCHAR(5) NOT NULL DEFAULT 'it'`
   - `ALTER TABLE users ADD COLUMN deleted_at TIMESTAMP WITH TIME ZONE NULL`
   - `ALTER TABLE users DROP CONSTRAINT IF EXISTS chk_users_status`
@@ -50,7 +50,7 @@ I seguenti test unitari e di integrazione devono essere creati ed eseguiti prima
   - `ALTER TABLE users ADD CONSTRAINT chk_users_preferred_language CHECK (preferred_language IN ('it', 'en', 'de'))`
   - `CREATE TABLE email_change_requests (...)` con token hash SHA-256 univoco, timestamp di scadenza e consumo
   - Indici parziali di lookup: `idx_email_change_lookup`, `idx_email_change_user`, `idx_email_change_new_email_lower`
-- [ ] **Task 1.2**: Aggiornare `src/db/migrate.js` registrando ed eseguendo la migrazione `003` in sequenza ordinata.
+- [x] **Task 1.2**: Aggiornare `src/db/migrate.js` registrando ed eseguendo la migrazione `003` in sequenza ordinata.
 
 ---
 
