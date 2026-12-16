@@ -101,12 +101,12 @@ I seguenti test unitari e di integrazione devono essere creati ed eseguiti prima
 ---
 
 ### Fase 5: Middleware di Validazione, Sicurezza e Rate Limiting
-- [ ] **Task 5.1**: Creare `src/middlewares/profileValidationMiddleware.js`:
+- [x] **Task 5.1**: Creare `src/middlewares/profileValidationMiddleware.js`:
   - Validazione schema `UpdateProfileRequest`
   - Validazione schema `RequestEmailChangeRequest`
   - Validazione schema `ConfirmEmailChangeRequest`
   - Validazione schema `DeleteAccountRequest`
-- [ ] **Task 5.2**: Creare/estendere `src/middlewares/rateLimiterMiddleware.js`:
+- [x] **Task 5.2**: Creare/estendere `src/middlewares/rateLimiterMiddleware.js`:
   - Policy rate limiting dedicata `emailChangeRateLimiter`: max 3 richieste ogni 60 minuti per utente autenticato.
 
 ---
