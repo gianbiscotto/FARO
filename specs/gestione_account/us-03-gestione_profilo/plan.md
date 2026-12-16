@@ -87,11 +87,11 @@ I seguenti test unitari e di integrazione devono essere creati ed eseguiti prima
 
 ### Fase 4: Servizi di Dominio e Logica Applicativa
 *Implementazione delle logiche di business, crittografia e orchestrazione flussi.*
-- [ ] **Task 4.1**: Creare `src/services/anonymizationService.js`:
+- [x] **Task 4.1**: Creare `src/services/anonymizationService.js`:
   - Generazione alias univoci non invertibili per `email` e `nickname` post-cancellazione conforme GDPR Art. 17.
-- [ ] **Task 4.2**: Estendere `src/services/emailService.js`:
+- [x] **Task 4.2**: Estendere `src/services/emailService.js`:
   - Metodo `sendEmailChangeConfirmation(toEmail, confirmationToken)` con template multilingua (IT, EN, DE).
-- [ ] **Task 4.3**: Creare `src/services/userService.js`:
+- [x] **Task 4.3**: Creare `src/services/userService.js`:
   - `getProfile(userId)`: recupero e formattazione DTO profilo
   - `updateProfile(userId, { nickname, preferredLanguage })`: controllo collisioni e salvataggio
   - `requestEmailChange(userId, { newEmail, currentPassword })`: verifica password utente locale, check unicità, emissione token SHA-256 e dispatch email
