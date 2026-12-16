@@ -1,10 +1,13 @@
 const { Pool } = require('pg');
+const env = require('./env');
 
-// Il pool non si connette finché non riceve la prima query.
-// DATABASE_URL vale sia per il DB locale sia per Neon (sslmode=require).
 const pool = new Pool({
-  connectionString: process.env.DATABASE_URL,
-  max: Number(process.env.DB_POOL_MAX) || 10,
+  connectionString: env.DATABASE_URL,
+  max: env.DB_POOL_MAX,
+});
+
+pool.on('error', (err) => {
+  console.error('Errore imprevisto nel client del pool PostgreSQL:', err);
 });
 
 module.exports = pool;
