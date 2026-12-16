@@ -112,12 +112,12 @@ I seguenti test unitari e di integrazione devono essere creati ed eseguiti prima
 ---
 
 ### Fase 6: Controller, Route Express e Integrazione App
-- [ ] **Task 6.1**: Creare `src/controllers/userController.js`:
+- [x] **Task 6.1**: Creare `src/controllers/userController.js`:
   - Handler per `getProfile`, `updateProfile`, `requestEmailChange`, `confirmEmailChange`, `deleteAccount`.
   - Gestione header `Set-Cookie` per cancellazione cookie di sessione in `deleteAccount`.
-- [ ] **Task 6.2**: Creare `src/routes/userRoutes.js`:
+- [x] **Task 6.2**: Creare `src/routes/userRoutes.js`:
   - Definizione endpoint REST `/api/user/*` con aggancio middleware `authMiddleware`, validatori e controller.
-- [ ] **Task 6.3**: Registrare `userRoutes` in `src/app.js`:
+- [x] **Task 6.3**: Registrare `userRoutes` in `src/app.js`:
   - `app.use('/api/user', userRoutes)`
 
 ---
