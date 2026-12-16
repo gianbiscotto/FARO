@@ -123,9 +123,9 @@ I seguenti test unitari e di integrazione devono essere creati ed eseguiti prima
 ---
 
 ### Fase 7: Collaudo, Fase GREEN & Refactor
-- [ ] **Task 7.1**: Esecuzione completa suite di test `npm test`: verifica che tutti i 20 test (T01 - T20) passino con esito GREEN.
-- [ ] **Task 7.2**: Verifica isolamento IDOR: attestazione che nessuna operazione consenta la modifica di dati o consensi di altri utenti.
-- [ ] **Task 7.3**: Verifica allineamento con `docs/oas3.yaml` e criteri di accettazione `AC-US03-01` … `AC-US03-07`.
+- [x] **Task 7.1**: Esecuzione completa suite di test `npm test`: verifica che tutti i 20 test (T01 - T20) passino con esito GREEN.
+- [x] **Task 7.2**: Verifica isolamento IDOR: attestazione che nessuna operazione consenta la modifica di dati o consensi di altri utenti.
+- [x] **Task 7.3**: Verifica allineamento con `docs/oas3.yaml` e criteri di accettazione `AC-US03-01` … `AC-US03-07`.
 
 ---
 

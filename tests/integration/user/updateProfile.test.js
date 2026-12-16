@@ -205,5 +205,50 @@ describe('Integrazione: PUT /api/user/profile', () => {
 
       expect(response.body.error.code).toBe('VALIDATION_ERROR');
     });
+
+    test('isolamento IDOR: tentativi di passare id/userId di un altro utente nel body non modificano altri record', async () => {
+      const victimRes = await query(
+        `INSERT INTO users (nickname, email, password_hash, role, status, auth_provider, preferred_language, token_version)
+         VALUES ('vittima_tn', 'vittima@example.com', '$2b$12$dummyhash123', 'citizen', 'active', 'local', 'it', 1)
+         RETURNING id`
+      );
+      const victimId = victimRes.rows[0].id;
+
+      const attackerRes = await query(
+        `INSERT INTO users (nickname, email, password_hash, role, status, auth_provider, preferred_language, token_version)
+         VALUES ('attaccante_tn', 'attaccante@example.com', '$2b$12$dummyhash123', 'citizen', 'active', 'local', 'it', 1)
+         RETURNING id`
+      );
+      const attackerId = attackerRes.rows[0].id;
+
+      const token = jwtService.generateAuthToken({
+        userId: attackerId,
+        role: 'citizen',
+        status: 'active',
+        tokenVersion: 1,
+      });
+
+      // L'attaccante prova a iniettare l'id della vittima
+      await request(app)
+        .put('/api/user/profile')
+        .set('Cookie', [`auth_token=${token}`])
+        .send({
+          id: victimId,
+          userId: victimId,
+          nickname: 'hacked_nick',
+          preferredLanguage: 'en',
+        })
+        .expect(200);
+
+      // Il profilo della vittima deve rimanere intatto
+      const victimDb = await query('SELECT nickname, preferred_language FROM users WHERE id = $1', [victimId]);
+      expect(victimDb.rows[0].nickname).toBe('vittima_tn');
+      expect(victimDb.rows[0].preferred_language).toBe('it');
+
+      // Solo il profilo dell'attaccante è stato modificato
+      const attackerDb = await query('SELECT nickname, preferred_language FROM users WHERE id = $1', [attackerId]);
+      expect(attackerDb.rows[0].nickname).toBe('hacked_nick');
+      expect(attackerDb.rows[0].preferred_language).toBe('en');
+    });
   });
 });
