@@ -70,14 +70,14 @@ I seguenti test unitari e di integrazione devono essere creati ed eseguiti prima
 
 ### Fase 3: Repository Pattern & Accesso Dati (`pg` nativo senza ORM)
 *Estensione dei repository esistenti e creazione del repository per il cambio email.*
-- [ ] **Task 3.1**: Estendere `src/repositories/userRepository.js` con i seguenti metodi:
+- [x] **Task 3.1**: Estendere `src/repositories/userRepository.js` con i seguenti metodi:
   - `findById(userId)`: estrazione campi profilo sicuri (`id`, `nickname`, `email`, `role`, `auth_provider`, `preferred_language`, `created_at`, `updated_at`, `status`)
   - `updateProfile(userId, { nickname, preferredLanguage })`: aggiornamento anagrafica con refresh timestamp `updated_at`
   - `findByNicknameCaseInsensitive(nickname, excludeUserId)`: verifica univocità nickname escludendo l'utente corrente
   - `findByEmailCaseInsensitive(email, excludeUserId)`: verifica unicità email escludendo l'utente corrente
   - `updateEmail(userId, newEmail)`: aggiornamento effettivo dell'email con vincolo di unicità
   - `softDeleteAndAnonymize(userId, anonymizedData)`: transazione SQL che marca `status = 'deleted'`, anonimizza campi personali, dissocia segnalazioni (`reports.author_user_id = NULL`) e rimuove `no_go_zones` (le query su queste due tabelle sono eseguite solo se esistono, `to_regclass`); non elimina i record di `privacy_consent_audit_logs`
-- [ ] **Task 3.2**: Creare `src/repositories/emailChangeRepository.js`:
+- [x] **Task 3.2**: Creare `src/repositories/emailChangeRepository.js`:
   - `createRequest({ userId, newEmail, tokenHash, expiresAt })`
   - `findValidByTokenHash(tokenHash)`: ricerca con filtro su `consumed_at IS NULL` ed `expires_at > CURRENT_TIMESTAMP`
   - `markConsumed(requestId)`

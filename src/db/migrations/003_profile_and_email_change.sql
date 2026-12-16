@@ -8,6 +8,14 @@ ALTER TABLE users DROP CONSTRAINT IF EXISTS chk_users_status;
 ALTER TABLE users ADD CONSTRAINT chk_users_status 
     CHECK (status IN ('pending_verification', 'active', 'suspended', 'deleted'));
 
+-- Aggiornamento del vincolo su credenziali per consentire password_hash e google_id NULL su utenti eliminati (GDPR)
+ALTER TABLE users DROP CONSTRAINT IF EXISTS chk_users_credentials;
+ALTER TABLE users ADD CONSTRAINT chk_users_credentials CHECK (
+    status = 'deleted' OR
+    (auth_provider = 'local' AND password_hash IS NOT NULL) OR
+    (auth_provider = 'google' AND google_id IS NOT NULL)
+);
+
 -- Vincolo check su preferred_language
 ALTER TABLE users DROP CONSTRAINT IF EXISTS chk_users_preferred_language;
 ALTER TABLE users ADD CONSTRAINT chk_users_preferred_language 
