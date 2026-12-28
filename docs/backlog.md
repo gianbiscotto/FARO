@@ -9,8 +9,8 @@ Ogni epica raggruppa le User Story per area funzionale e corrisponde a una carte
 
 | Epica (`slug`) | Intent (dal D2) | User Story | RF | `intent.md` creato in |
 |----------------|-----------------|------------|----|-----------------------|
-| `autenticazione` | Accedere con credenziali o Google, registrarsi con conferma via email, cambiare la password temporanea. Completa quando login e registrazione funzionano per entrambi i ruoli. | US-01, US-02 | RF2, RF3 | Sprint 1 |
-| `gestione_account` | Gestire e modificare i dati riguardanti il proprio account e i permessi consentiti. | US-03, US-04 | RF3 | Sprint 1 |
+| `autenticazione` | Registrarsi con email e password (con verifica via link) o con Google, accedere con una sessione sicura e ruoli separati, cambiare la password temporanea dell'operatore al primo accesso. Completa quando registrazione, login e controllo degli accessi funzionano per cittadini e operatori. | US-01, US-02 | RF2, RF3 | Sprint 1 |
+| `gestione_account` | Consultare e modificare il profilo (nickname, lingua, email con conferma), gestire i consensi privacy su posizione GPS e dati aggregati, eliminare l'account (diritto all'oblio). Completa quando profilo, consensi ed eliminazione funzionano nel rispetto del GDPR. | US-03, US-04 | RF3 | Sprint 1 |
 | `navigazione` | Pianificare percorsi, confrontarli e valutarne la sicurezza. Avviare la navigazione e in caso ricalcolare durante la camminata. | US-05, US-06, US-07, US-08 | RF1, RF6, RF7 | Sprint 4 |
 | `notifiche` | Gli utenti possono pubblicare segnalazioni e vengono avvisati di quelle pubblicate da altri utenti. In base ad esse possono decidere se cambiare il proprio percorso. | US-09, US-10, US-11, US-12, US-13, US-14, US-15 | RF4, RF6, RF10, RF11, RF12 | Sprint 2 |
 | `tandem` | Gli utenti possono creare o aderire ad un tandem, ovvero un gruppo dove diverse persone fanno un percorso insieme. | US-16, US-17, US-18, US-19, US-20 | RF5 | Sprint 5 |
@@ -21,9 +21,9 @@ Ogni epica raggruppa le User Story per area funzionale e corrisponde a una carte
 
 | ID | User Story | Epica | RF | UC | SP | Dipende da | Sprint | Issue | Stato |
 |----|------------|-------|----|----|----|------------|--------|-------|-------|
-| US-01 | Registrazione utente tramite email/password o Google | `autenticazione` | RF3 | UC1 | 2 | – | Sprint 1 | – | Da Fare |
-| US-02 | Autenticazione e login con ruoli | `autenticazione` | RF2 | UC2 | 2 | US-01 | Sprint 1 | – | Da Fare |
-| US-03 | Gestione del profilo | `gestione_account` | RF3 | UC3 | 4 | US-02 | Sprint 1 | – | Da Fare |
+| US-01 | Registrazione utente tramite email/password o Google | `autenticazione` | RF3 | UC1 | 2 | – | Sprint 1 | #1 | Completata |
+| US-02 | Autenticazione e login con ruoli | `autenticazione` | RF2 | UC2 | 2 | US-01 | Sprint 1 | #2 | Completata |
+| US-03 | Gestione del profilo | `gestione_account` | RF3 | UC3 | 4 | US-02 | Sprint 1 | #3 | In review |
 | US-04 | Gestione della privacy e autorizzazione dati | `gestione_account` | RF3 | UC4 | 8 | US-02 | Sprint 1 | – | Da Fare |
 | US-05 | Pianificazione del tragitto | `navigazione` | RF1 | UC5 | 10 | US-23 | Sprint 4 | – | Da Fare |
 | US-06 | Valutazione della sicurezza e confronto percorsi | `navigazione` | RF1, RF7 | UC6 | 10 | US-05 | Sprint 4 | – | Da Fare |
@@ -44,6 +44,8 @@ Ogni epica raggruppa le User Story per area funzionale e corrisponde a una carte
 | US-21 | Consultazione analisi territoriali aggregate (operatore) | `gestione-comunale` | RF9 | UC21 | 6 | US-02, US-11 | Sprint 6 | – | Da Fare |
 | US-22 | Filtraggio delle analisi per tipologia e periodo (operatore) | `gestione-comunale` | RF9 | UC22 | 6 | US-02, US-11, US-21 | Sprint 6 | – | Da Fare |
 | US-23 | Creazione e gestione NoGoZone personali | `nogozone` | RF8 | UC23 | 6 | US-02 | Sprint 3 | – | Da Fare |
+
+La capacità del team è di 3 membri per 20 story point a sprint. Il valore è una stima di partenza, da sostituire con la velocity misurata alla fine dello Sprint 1. Lo Sprint 1 impegna 16 SP su 20 (US-01 2, US-02 2, US-03 4, US-04 8), con 4 SP di margine.
 
 ---
 
