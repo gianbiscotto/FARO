@@ -1,5 +1,5 @@
 <script setup>
-import { ref } from 'vue'
+import { ref, onMounted } from 'vue'
 import { requestEmailChange } from '@/api/user.js'
 import { emailError } from '@/validators.js'
 import { t, errorKey } from '@/i18n'
@@ -14,6 +14,10 @@ const password = ref('')
 const showPassword = ref(false)
 const errorMsgKey = ref('')
 const loading = ref(false)
+const input = ref(null)
+
+// RNF9 (tastiera): all'apertura il focus va nel primo campo
+onMounted(() => input.value.focus())
 
 function validate(email) {
   if (emailError(email)) return 'reg.errEmail'
@@ -45,11 +49,12 @@ async function submit() {
 </script>
 
 <template>
-  <form novalidate @submit.prevent="submit">
+  <!-- Esc chiude il modulo come "Annulla" -->
+  <form novalidate @submit.prevent="submit" @keydown.esc="emit('cancel')">
     <label for="new-email">{{ t('profile.newEmail') }}</label>
     <div class="field">
       <i class="fa-regular fa-envelope" aria-hidden="true"></i>
-      <input id="new-email" v-model="newEmail" class="glass-input" type="email" autocomplete="email"
+      <input id="new-email" ref="input" v-model="newEmail" class="glass-input" type="email" autocomplete="email"
              inputmode="email" autocapitalize="none" spellcheck="false" :placeholder="t('reg.emailPh')"
              :aria-invalid="!!errorMsgKey" aria-describedby="email-error" />
     </div>

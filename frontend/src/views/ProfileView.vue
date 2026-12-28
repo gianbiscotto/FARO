@@ -1,5 +1,5 @@
 <script setup>
-import { ref, computed, onMounted } from 'vue'
+import { ref, computed, onMounted, nextTick } from 'vue'
 import { useRouter, RouterLink } from 'vue-router'
 import { getProfile, updateProfile } from '@/api/user.js'
 import { session, endSession, clearSession } from '@/session.js'
@@ -50,22 +50,34 @@ function open(name) {
   okMsg.value = null
 }
 
+// RNF9 (tastiera): quando un modulo si chiude, il focus torna al pulsante che l'aveva aperto
+// (matita o "Cambia"), invece di perdersi e ripartire dall'inizio della pagina
+const nickBtn = ref(null)
+const emailBtn = ref(null)
+
+function closeForm() {
+  const btn = editing.value === 'email' ? emailBtn : nickBtn
+  open('')
+  nextTick(() => btn.value?.focus())
+}
+
 // AC-US03-02
 function onNicknameSaved(user) {
   profile.value = user
   session.user.nickname = user.nickname   // così cambia anche il saluto nelle altre pagine
-  open('')
+  closeForm()
   okMsg.value = { key: 'profile.nickSaved' }
 }
 
 // AC-US03-04
 function onEmailSent(email) {
-  open('')
+  closeForm()
   okMsg.value = { key: 'profile.emailSent', params: { email } }
 }
 
 // AC-US03-03: la lingua si salva nell'account (email comprese) e cambia subito l'interfaccia
 async function chooseLang(code) {
+  if (savingLang.value) return            // un salvataggio alla volta
   open('')
   savingLang.value = true
   const res = await updateProfile({ preferredLanguage: code })
@@ -134,13 +146,13 @@ function sessionExpired() {
           <div class="profile-sub">{{ profile.email }}</div>
           <span class="profile-badge">{{ t(isOperator ? 'profile.badgeOperator' : 'profile.badge') }}</span>
         </div>
-        <button v-if="editing !== 'nickname'" type="button" class="round-btn"
+        <button v-if="editing !== 'nickname'" ref="nickBtn" type="button" class="round-btn"
                 :aria-label="t('profile.editNick')" @click="open('nickname')">
           <i class="fa-solid fa-pen" aria-hidden="true"></i>
         </button>
       </div>
       <NicknameForm v-if="editing === 'nickname'" :nickname="profile.nickname"
-                    @saved="onNicknameSaved" @cancel="open('')" @expired="sessionExpired" />
+                    @saved="onNicknameSaved" @cancel="closeForm" @expired="sessionExpired" />
     </section>
 
     <p v-if="okMsg" class="alert alert-ok" role="status">
@@ -158,13 +170,13 @@ function sessionExpired() {
           <div class="row-title">{{ t('profile.email') }}</div>
           <div class="profile-sub wrap">{{ t(emailNote) }}</div>
         </div>
-        <button v-if="canChangeEmail && editing !== 'email'" type="button" class="btn btn-outline"
+        <button v-if="canChangeEmail && editing !== 'email'" ref="emailBtn" type="button" class="btn btn-outline"
                 :aria-label="t('profile.changeEmail')" @click="open('email')">
           {{ t('profile.change') }}
         </button>
       </div>
       <EmailChangeForm v-if="editing === 'email'" :current-email="profile.email"
-                       @sent="onEmailSent" @cancel="open('')" @expired="sessionExpired" />
+                       @sent="onEmailSent" @cancel="closeForm" @expired="sessionExpired" />
     </section>
 
     <h2>{{ t('profile.accessibility') }}</h2>
@@ -184,10 +196,11 @@ function sessionExpired() {
     </section>
 
     <h2 id="lang-title">{{ t('profile.language') }}</h2>
+    <!-- aria-disabled e non disabled: un pulsante disabled perde il focus della tastiera -->
     <div class="lang-choices" role="group" aria-labelledby="lang-title">
       <button v-for="code in LANGS" :key="code" type="button" class="lang-choice" :lang="code"
               :aria-label="LANG_NAMES[code]" :aria-pressed="profile.preferredLanguage === code"
-              :disabled="savingLang" @click="chooseLang(code)">
+              :aria-disabled="savingLang" @click="chooseLang(code)">
         {{ code.toUpperCase() }}
       </button>
     </div>

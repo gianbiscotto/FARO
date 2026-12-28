@@ -1,5 +1,5 @@
 <script setup>
-import { ref } from 'vue'
+import { ref, onMounted } from 'vue'
 import { updateProfile } from '@/api/user.js'
 import { nicknameError } from '@/validators.js'
 import { t, errorKey } from '@/i18n'
@@ -11,6 +11,10 @@ const emit = defineEmits(['saved', 'cancel', 'expired'])
 const nickname = ref(props.nickname)
 const errorMsgKey = ref('')
 const loading = ref(false)
+const input = ref(null)
+
+// RNF9 (tastiera): all'apertura il focus va nel campo, così si scrive subito
+onMounted(() => input.value.focus())
 
 async function save() {
   const value = nickname.value.trim()
@@ -30,11 +34,12 @@ async function save() {
 </script>
 
 <template>
-  <form novalidate @submit.prevent="save">
+  <!-- Esc chiude il modulo come "Annulla" -->
+  <form novalidate @submit.prevent="save" @keydown.esc="emit('cancel')">
     <label for="profile-nickname">{{ t('profile.newNick') }}</label>
     <div class="field">
       <i class="fa-regular fa-user" aria-hidden="true"></i>
-      <input id="profile-nickname" v-model="nickname" class="glass-input" type="text" maxlength="30"
+      <input id="profile-nickname" ref="input" v-model="nickname" class="glass-input" type="text" maxlength="30"
              autocomplete="username" autocapitalize="none" spellcheck="false"
              :aria-invalid="!!errorMsgKey" aria-describedby="nickname-error" />
     </div>
