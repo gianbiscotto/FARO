@@ -1,0 +1,74 @@
+# Faro/.github/workflows/node.js.yml
+# CI/CD come nelle slide "CI-CD with GitHub Actions" (EasyLib), adattata a Faro:
+# - GitFlow: gira su push e Pull Request verso develop e main
+# - i test di integrazione usano un PostgreSQL vero (database faro_test)
+# - deploy su Render solo dopo un push su main, e solo se i test passano
+name: Node.js CI
+
+on:
+  push:
+    branches: [ develop, main ]
+  pull_request:
+    branches: [ develop, main ]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    strategy:
+      matrix:
+        node-version: [22.x, 24.x]   # il job gira una volta per ogni versione
+
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: faro_test     # deve finire con _test (tests/setup/testEnv.js)
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        name: Use Node.js ${{ matrix.node-version }}
+        with:
+          node-version: ${{ matrix.node-version }}
+          cache: 'npm'
+          cache-dependency-path: |
+            package-lock.json
+            frontend/package-lock.json
+      - run: npm ci                        # dipendenze del backend
+      - run: npm --prefix frontend ci      # dipendenze del frontend (sottocartella /frontend)
+      - run: npm --prefix frontend run build   # build del frontend
+      - run: cp .env.test.example .env.test    # configurazione dei test (nessun segreto)
+      - run: npm run lint
+      - run: npm test
+
+  deploy:
+    name: Deploy to Render
+    runs-on: ubuntu-latest
+    needs: test                         # solo se tutti i job di test passano
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'   # mai da una PR, mai da develop
+    env:
+      RENDER_API_KEY: ${{ secrets.RENDER_API_KEY }}
+    steps:
+      # Finché i secret non sono impostati il deploy viene saltato, senza errori
+      - name: Trigger backend deployment
+        if: env.RENDER_API_KEY != ''
+        uses: sws2apps/render-deployment@v2.1.1     # versione fissata, non @main
+        with:
+          serviceId: ${{ secrets.RENDER_BACKEND_ID }}    # srv-...
+          apiKey: ${{ secrets.RENDER_API_KEY }}          # Account Settings > Create API key
+      - name: Trigger frontend deployment
+        if: env.RENDER_API_KEY != ''
+        uses: sws2apps/render-deployment@v2.1.1
+        with:
+          serviceId: ${{ secrets.RENDER_FRONTEND_ID }}
+          apiKey: ${{ secrets.RENDER_API_KEY }}
