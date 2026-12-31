@@ -30,12 +30,22 @@ async function authenticateMiddleware(req, res, next) {
   }
 
   const user = await userRepository.findByIdWithTokenVersion(decoded.sub);
-  if (!user || user.status !== 'active' || user.token_version !== decoded.tokenVersion) {
+  if (!user || user.token_version !== decoded.tokenVersion) {
     return res.status(401).json({
       success: false,
       error: {
         code: 'UNAUTHORIZED',
         message: 'Sessione non valida o revocata.',
+      },
+    });
+  }
+
+  if (user.status !== 'active') {
+    return res.status(403).json({
+      success: false,
+      error: {
+        code: 'FORBIDDEN',
+        message: 'Accesso non consentito per lo stato attuale dell\'account.',
       },
     });
   }

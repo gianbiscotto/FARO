@@ -50,6 +50,11 @@ export function errorKey(error) {
     case 'ACCOUNT_NOT_VERIFIED': return 'login.errNotVerified'
     case 'ACCOUNT_DISABLED': return 'login.errDisabled'
     case 'UNAUTHORIZED': return 'err.sessionExpired'
+    // US-03 (profilo)
+    case 'NICKNAME_ALREADY_EXISTS': return 'profile.errNickTaken'
+    case 'EMAIL_ALREADY_EXISTS': return 'profile.errEmailTaken'
+    case 'EMAIL_CHANGE_NOT_PERMITTED': return 'profile.errEmailNotAllowed'
+    case 'OPERATION_NOT_ALLOWED': return 'profile.errDeleteNotAllowed'
     default: return 'err.generic'
   }
 }

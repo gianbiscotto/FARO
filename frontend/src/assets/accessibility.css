@@ -66,6 +66,27 @@ html.a11y a, html.a11y .link-button { color: #9fd0ff !important; }
 html.a11y .consent-box { background: #000 !important; border: 2px solid #fff !important; }
 html.a11y .consent-input:checked + .consent-box { background: #0a3d91 !important; border: 3px solid #ffdd00 !important; }
 
+/* Barra in basso e pagina Profilo (US-03) */
+html.a11y .nav-bar,
+html.a11y .glass-card,
+html.a11y .profile-badge,
+html.a11y .round-btn,
+html.a11y .lang-choice {
+  background: #000 !important; border: 2px solid #fff !important; color: #fff !important;
+  backdrop-filter: none !important; -webkit-backdrop-filter: none !important;
+}
+html.a11y .nav-item, html.a11y .profile h2, html.a11y .profile-sub, html.a11y .row-icon { color: #fff !important; }
+html.a11y .profile-name, html.a11y .profile-sub { white-space: normal; overflow-wrap: anywhere; }
+/* Voce attiva: bordo giallo spesso, non solo colore */
+html.a11y .nav-indicator,
+html.a11y .lang-choice[aria-pressed="true"],
+html.a11y .switch[aria-checked="true"] {
+  background: #0a3d91 !important; border: 3px solid #ffdd00 !important; box-shadow: none !important;
+}
+html.a11y .avatar { background: #0a3d91 !important; border-color: #fff !important; }
+html.a11y .btn-red { background: #a8001c !important; border: 2px solid #fff !important; box-shadow: none !important; }
+html.a11y .link-button.danger { color: #ffd6dc !important; }
+
 /* Separatori ben visibili */
 html.a11y .divider::before, html.a11y .divider::after,
 html.a11y .card-footer { border-color: #fff !important; }

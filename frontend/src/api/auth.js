@@ -1,40 +1,11 @@
 // Chiamate al backend per l'autenticazione
 //   US-01: specs/autenticazione/us-01-registrazione/spec.md, §3
 //   US-02: specs/autenticazione/us-02-accesso/spec.md, §3
-// Ogni funzione restituisce sempre { ok, status, data, message, error }:
-//   - ok: true  -> data e message presi dalla risposta { success, message, data }
-//   - ok: false -> error = { code, message, details } della risposta di errore
-//   - status 0  -> server non raggiungibile
-// La sessione è il cookie HTTP-only auth_token: JavaScript non lo legge mai,
-// lo manda il browser da solo grazie a credentials: 'include'.
+// Il formato della risposta { ok, status, data, message, error } è spiegato in api/http.js
+import { API_URL, request as httpRequest } from './http.js'
 
-const HOST = import.meta.env.VITE_API_HOST || ''
-export const API_URL = HOST + '/api/auth'
-
-async function request(path, method = 'POST', body) {
-  let resp
-  try {
-    resp = await fetch(API_URL + path, {
-      method,
-      headers: body ? { 'Content-Type': 'application/json' } : {},
-      credentials: 'include',
-      body: body ? JSON.stringify(body) : undefined
-    })
-  } catch (e) {
-    return { ok: false, status: 0, error: { code: 'NETWORK', message: 'Server non raggiungibile. Riprova più tardi.' } }
-  }
-
-  let json = {}
-  try { json = await resp.json() } catch (e) { /* risposta senza corpo JSON */ }
-
-  if (resp.ok) {
-    return { ok: true, status: resp.status, data: json.data, message: json.message }
-  }
-  return {
-    ok: false,
-    status: resp.status,
-    error: json.error || { code: 'UNKNOWN', message: 'Si è verificato un errore. Riprova.' }
-  }
+function request(path, method, body) {
+  return httpRequest('/auth' + path, method, body)
 }
 
 // ---------- US-01 ----------
@@ -57,7 +28,7 @@ export function resendVerification(email) {
 // GET /api/auth/google (AC-US01-06, 07, AC-US02-06): è un redirect, non una fetch.
 // Il backend porta l'utente su Google e poi lo rimanda a /app/map o a /auth/login?error=...
 export function googleLoginUrl() {
-  return API_URL + '/google'
+  return API_URL + '/auth/google'
 }
 
 // ---------- US-02 ----------

@@ -155,12 +155,116 @@ class UserRepository {
 
   async findByIdWithTokenVersion(userId, db = this.pool) {
     const query = `
-      SELECT id, nickname, email, role, status, auth_provider, must_change_password, token_version, created_at, updated_at
+      SELECT id, nickname, email, role, status, auth_provider, preferred_language, must_change_password, token_version, created_at, updated_at
       FROM users
       WHERE id = $1;
     `;
     const res = await db.query(query, [userId]);
     return res.rows[0] || null;
+  }
+
+  async updateProfile(userId, { nickname, preferredLanguage }, db = this.pool) {
+    const updates = [];
+    const values = [userId];
+    let idx = 2;
+
+    if (nickname !== undefined) {
+      updates.push(`nickname = $${idx++}`);
+      values.push(nickname);
+    }
+    if (preferredLanguage !== undefined) {
+      updates.push(`preferred_language = $${idx++}`);
+      values.push(preferredLanguage);
+    }
+
+    updates.push('updated_at = CURRENT_TIMESTAMP');
+
+    const query = `
+      UPDATE users
+      SET ${updates.join(', ')}
+      WHERE id = $1
+      RETURNING *;
+    `;
+    const res = await db.query(query, values);
+    return res.rows[0] || null;
+  }
+
+  async findByNicknameCaseInsensitive(nickname, excludeUserId = null, db = this.pool) {
+    let query = `SELECT * FROM users WHERE LOWER(nickname) = LOWER($1)`;
+    const values = [nickname];
+    if (excludeUserId) {
+      query += ` AND id != $2`;
+      values.push(excludeUserId);
+    }
+    query += `;`;
+    const res = await db.query(query, values);
+    return res.rows[0] || null;
+  }
+
+  async findByEmailCaseInsensitive(email, excludeUserId = null, db = this.pool) {
+    let query = `SELECT * FROM users WHERE LOWER(email) = LOWER($1)`;
+    const values = [email];
+    if (excludeUserId) {
+      query += ` AND id != $2`;
+      values.push(excludeUserId);
+    }
+    query += `;`;
+    const res = await db.query(query, values);
+    return res.rows[0] || null;
+  }
+
+  async updateEmail(userId, newEmail, db = this.pool) {
+    const query = `
+      UPDATE users
+      SET email = $1, updated_at = CURRENT_TIMESTAMP
+      WHERE id = $2
+      RETURNING *;
+    `;
+    const res = await db.query(query, [newEmail, userId]);
+    return res.rows[0] || null;
+  }
+
+  async softDeleteAndAnonymize(userId, { email, nickname }, db = this.pool) {
+    const isPool = typeof db.connect === 'function';
+    const client = isPool ? await db.connect() : db;
+
+    try {
+      if (isPool) await client.query('BEGIN');
+
+      const userUpdateQuery = `
+        UPDATE users
+        SET status = 'deleted',
+            email = $1,
+            nickname = $2,
+            password_hash = NULL,
+            google_id = NULL,
+            deleted_at = CURRENT_TIMESTAMP,
+            updated_at = CURRENT_TIMESTAMP
+        WHERE id = $3
+        RETURNING *;
+      `;
+      const res = await client.query(userUpdateQuery, [email, nickname, userId]);
+
+      // Dissociazione segnalazioni (solo se la tabella reports esiste)
+      const checkReports = await client.query("SELECT to_regclass('public.reports') AS tbl;");
+      if (checkReports.rows[0].tbl) {
+        await client.query('UPDATE reports SET author_user_id = NULL WHERE author_user_id = $1;', [userId]);
+      }
+
+      // Rimozione NoGoZone (solo se la tabella no_go_zones esiste)
+      const checkNoGoZones = await client.query("SELECT to_regclass('public.no_go_zones') AS tbl;");
+      if (checkNoGoZones.rows[0].tbl) {
+        await client.query('DELETE FROM no_go_zones WHERE user_id = $1;', [userId]);
+      }
+
+      if (isPool) await client.query('COMMIT');
+      return res.rows[0] || null;
+    } catch (err) {
+      if (isPool) await client.query('ROLLBACK');
+      throw err;
+    } finally {
+      if (isPool) client.release();
+    }
   }
 }
 
